@@ -27,11 +27,7 @@ Requiere Node 22+ y PostgreSQL 15+.
 
 ```bash
 npm install
-createdb ihs_dev
-psql -d ihs_dev -f supabase/tests/00_local_auth_stub.sql   # simula el esquema auth de Supabase
-for f in supabase/migrations/*.sql; do psql -d ihs_dev -f $f; done
-psql -d ihs_dev -c "grant select, insert, update, delete on all tables in schema public to authenticated"
-psql -d ihs_dev -f supabase/seed.sql
+./scripts/reset-dev-db.sh   # crea ihs_dev: stub de auth, migraciones, permisos y datos ficticios
 cp .env.example .env.local   # pon DATABASE_URL y AUTH_SECRET
 npm run dev
 ```
@@ -43,15 +39,23 @@ Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `direccion@demo
 1. Crea un proyecto en Supabase (región más cercana: `us-east` o `us-west`).
 2. Ejecuta `supabase/migrations/*.sql` en orden (SQL Editor o `supabase db push`). **No** ejecutes `00_local_auth_stub.sql`.
 3. Para demo, ejecuta `supabase/seed.sql`.
-4. En Vercel define `DATABASE_URL` (Transaction pooler), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+4. En Storage crea un bucket **privado** llamado `provider-reports` (archivos originales de los proveedores).
+5. En Vercel define `DATABASE_URL` (Transaction pooler), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (solo servidor, para guardar y descargar los reportes).
+
+## Importar reportes de proveedores
+
+Administración → **Importar reportes**: elige proveedor y fecha, sube el .xlsx o .csv, revisa el mapeo de columnas (se guarda como plantilla del proveedor), corrige alumnos o cursos no encontrados (la decisión se recuerda para las próximas semanas) y confirma. Cada reporte se agrega al historial; nunca se sobrescribe uno anterior. Las bajadas de avance quedan pendientes de revisión y las solicitudes de actualización de los alumnos se marcan como atendidas.
+
+Para probarlo hay tres reportes ficticios en `samples/reports/` (Keystone .xlsx, DLX .csv, USPA .xlsx con tareas faltantes). Se regeneran con `node scripts/generate-sample-reports.mts` después de cargar el seed.
 
 ## Pruebas
 
 ```bash
 npm test                 # reglas de estado, paridad de traducciones
-./scripts/test-db.sh     # 55 pruebas de RLS, horarios e historial en PostgreSQL local
+./scripts/test-db.sh     # 62 pruebas de RLS, horarios e historial en PostgreSQL local
 node scripts/e2e-phase2.mjs http://localhost:3000 <id-de-john> screenshots   # 15 pruebas de flujo
 node scripts/e2e-phase3.mjs http://localhost:3000 screenshots <id-alumno-fuera-de-sus-grupos>   # 11 pruebas del portal del maestro
+node scripts/e2e-phase4.mjs http://localhost:3000 screenshots   # 24 pruebas de importación (usar con base recién creada)
 node scripts/screenshots.mjs http://localhost:3000 screenshots
 ```
 
@@ -60,7 +64,7 @@ node scripts/screenshots.mjs http://localhost:3000 screenshots
 1. ✅ Arquitectura, esquema + RLS, autenticación y roles, i18n, dashboard de administrador
 2. ✅ Inscripciones, horarios individuales del Learning Hub, excepciones, cambio masivo, impresión y .ics; rol de coordinación (solo lectura)
 3. ✅ Portal del maestro: clases del día con quién sale al Learning Hub, mis grupos, horario semanal por grupo; administración de maestros y grupos
-4. Importación Excel/CSV de proveedores
+4. ✅ Importación Excel/CSV de Keystone, DLX y USPA: mapeo con plantillas, validación, historial sin sobrescribir y revisión de bajadas
 5. Progreso, historial y alertas
 6. Portales de alumno y padre
 7. Notificaciones, asistencia QR, reportes

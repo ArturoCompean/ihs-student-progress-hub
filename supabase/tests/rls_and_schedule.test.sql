@@ -194,4 +194,43 @@ update progress_records set review_status = 'accepted' where review_status = 'pe
 select from pg_temp.check((select count(*) from v_enrollment_progress where academic_status = 'review') = 0, 'accepting a drop clears review status');
 select from pg_temp.check((select count(*) from audit_log where table_name = 'progress_records' and action = 'UPDATE') >= 1, 'review is audited');
 
+-- ── Provider report imports ──
+set role authenticated;
+select from pg_temp.login('mariana.torres@demo.ihs.school');
+select from pg_temp.check((select count(*) from provider_report_rows) + (select count(*) from external_identities) + (select count(*) from column_mappings) = 0, 'teacher cannot read import rows, identities or templates');
+select from pg_temp.login('john.smith@demo.ihs.school');
+select from pg_temp.check((select count(*) from provider_reports) + (select count(*) from provider_report_rows) = 0, 'student cannot read provider reports');
+select from pg_temp.login('emily.smith.familia@demo.ihs.school');
+select from pg_temp.check((select count(*) from provider_reports) + (select count(*) from provider_report_rows) = 0, 'parent cannot read provider reports');
+select from pg_temp.login('admin@demo.ihs.school');
+select from pg_temp.check((select count(*) from provider_reports where status = 'committed') > 0, 'admin sees committed reports');
+do $$ begin
+  update provider_reports set report_date = report_date - 1 where status = 'committed';
+  raise exception 'FAIL: committed report edited';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  committed report cannot be edited';
+end $$;
+do $$ begin
+  delete from provider_reports where status = 'committed';
+  raise exception 'FAIL: committed report deleted';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  committed report cannot be deleted';
+end $$;
+do $$
+declare rid uuid;
+begin
+  insert into provider_reports (provider_id, report_date, file_path, original_filename, status)
+  select id, '2026-12-14', 'x/y.csv', 'y.csv', 'validated' from providers limit 1 returning id into rid;
+  insert into provider_report_rows (report_id, row_number, raw) values (rid, 1, '{}');
+  update provider_reports set status = 'discarded' where id = rid;
+  update provider_report_rows set raw = '{"a":1}' where report_id = rid;
+  raise exception 'FAIL: rows of discarded report edited';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  rows of a discarded report are frozen';
+end $$;
+reset role;
+
 \echo ALL TESTS PASSED

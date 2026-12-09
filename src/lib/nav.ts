@@ -8,7 +8,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { key: "home", href: "/admin", icon: "LayoutDashboard" },
     { key: "students", href: "/admin/students", icon: "GraduationCap" },
     { key: "schedules", href: "/admin/schedules", icon: "CalendarRange" },
-    { key: "imports", href: "/admin/imports", icon: "FileSpreadsheet", phase: 4 },
+    { key: "imports", href: "/admin/imports", icon: "FileSpreadsheet" },
     { key: "progress", href: "/admin/progress", icon: "ChartNoAxesCombined", phase: 5 },
     { key: "assignments", href: "/admin/assignments", icon: "ListTodo", phase: 5 },
     { key: "requests", href: "/admin/requests", icon: "BellRing", phase: 5 },

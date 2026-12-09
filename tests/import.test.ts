@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import { looksFractional, nameKey, parseAssignmentStatus, parseDate, parsePercent, similarity, splitName } from "@/lib/import/normalize";
+import { applyMapping, checkMapping, guessMapping } from "@/lib/import/mapping";
+import { matchRows, missingEnrollments, type Catalog } from "@/lib/import/match";
+
+describe("normalize", () => {
+  it("parses percents in every provider format", () => {
+    expect(parsePercent("85%")).toBe(85);
+    expect(parsePercent("85,5")).toBe(85.5);
+    expect(parsePercent(0.855, true)).toBe(85.5);
+    expect(parsePercent("0.85", true)).toBe(85);
+    expect(parsePercent("85%", true)).toBe(85);
+    expect(parsePercent("-")).toBeNull();
+    expect(parsePercent("N/A")).toBeNull();
+    expect(parsePercent("abc")).toBeNaN();
+  });
+  it("detects fractional columns", () => {
+    expect(looksFractional([0.5, "0.75", "", null, 1])).toBe(true);
+    expect(looksFractional([50, 75])).toBe(false);
+    expect(looksFractional(["85%", "0.5"])).toBe(true);
+    expect(looksFractional([0, 1])).toBe(false);
+  });
+  it("parses US, MX, ISO, text and Excel dates", () => {
+    expect(parseDate("12/07/2026")).toBe("2026-12-07");
+    expect(parseDate("12/07/2026", "dmy")).toBe("2026-07-12");
+    expect(parseDate("25/11/2026")).toBe("2026-11-25"); // day > 12 flips automatically
+    expect(parseDate("2026-12-07T10:00:00Z")).toBe("2026-12-07");
+    expect(parseDate("Dec 7, 2026")).toBe("2026-12-07");
+    expect(parseDate("7 dic 2026")).toBe("2026-12-07");
+    expect(parseDate(46363)).toBe("2026-12-07");
+    expect(parseDate("Never")).toBeNull();
+    expect(parseDate("31/02/2026")).toBe("invalid");
+  });
+  it("normalises names regardless of order, accents and case", () => {
+    expect(nameKey("Pérez López, José")).toBe(nameKey("JOSE PEREZ LOPEZ"));
+    expect(splitName("Smith, John")).toEqual({ first: "John", last: "Smith" });
+    expect(similarity("Algebra 1", "Algebra I")).toBeGreaterThan(0.6);
+    expect(similarity("Biology", "World History")).toBeLessThan(0.3);
+  });
+  it("maps assignment status text only when present", () => {
+    expect(parseAssignmentStatus("Missing")).toBe("pending");
+    expect(parseAssignmentStatus("Past Due")).toBe("overdue");
+    expect(parseAssignmentStatus("")).toBeNull();
+  });
+});
+
+describe("mapping", () => {
+  it("guesses Keystone, DLX and USPA headers", () => {
+    expect(guessMapping(["Student ID", "Student Name", "Course Title", "% Complete", "Current Grade", "Last Activity"])).toMatchObject({
+      student_external_id: "Student ID", student_name: "Student Name", course_name: "Course Title", progress_pct: "% Complete",
+      grade_pct: "Current Grade", last_activity: "Last Activity",
+    });
+    const dlx = guessMapping(["Email", "First", "Last", "Course Code", "Progress", "Grade %"]);
+    expect(dlx).toMatchObject({ student_email: "Email", student_first_name: "First", student_last_name: "Last", course_code: "Course Code", progress_pct: "Progress", grade_pct: "Grade %" });
+    expect(dlx.student_name).toBeUndefined();
+    expect(guessMapping(["Student (Last, First)", "Course", "Course Progress", "Missing Assignment", "Due Date"])).toMatchObject({
+      student_name: "Student (Last, First)", course_name: "Course", progress_pct: "Course Progress", assignment_title: "Missing Assignment", assignment_due: "Due Date",
+    });
+  });
+  it("requires student, course and a value", () => {
+    expect(checkMapping({ course_name: "C", progress_pct: "P" }, ["C", "P"])).toContain("needStudent");
+    expect(checkMapping({ student_email: "E", progress_pct: "P" }, ["E", "P"])).toContain("needCourse");
+    expect(checkMapping({ student_email: "E", course_name: "C" }, ["E", "C"])).toContain("needValue");
+    expect(checkMapping({ student_email: "E", course_name: "C", progress_pct: "X" }, ["E", "C"])).toContain("unknownColumn");
+    expect(checkMapping({ student_email: "E", course_name: "C", progress_pct: "P" }, ["E", "C", "P"])).toEqual([]);
+  });
+  it("normalises rows and never invents missing fields", () => {
+    const rows = [
+      { E: "ANA@x.mx ", C: "Algebra I", P: "50%", G: "", D: "12/01/2026" },
+      { E: "b@x.mx", C: "Algebra I", P: 120, G: "B+", D: "nope" },
+      { E: "", C: "", P: "", G: "", D: "" },
+    ];
+    const out = applyMapping(rows, { student_email: "E", course_name: "C", progress_pct: "P", grade_pct: "G", last_activity: "D" });
+    expect(out[0].data).toEqual({ student_email: "ana@x.mx", course_name: "Algebra I", progress_pct: 50, last_activity: "2026-12-01" });
+    expect(out[1].issues).toEqual(expect.arrayContaining(["progress_out_of_range", "date_invalid"]));
+    expect(out[1].data.grade_letter).toBe("B+");
+    expect(out[2].issues).toEqual(["empty_row"]);
+  });
+});
+
+describe("matching", () => {
+  const cat: Catalog = {
+    students: [
+      { id: "s1", student_code: "IHS-2401", email: "ana@x.mx", first_name: "Ana", last_name: "Pérez" },
+      { id: "s2", student_code: "IHS-2402", email: "luis@x.mx", first_name: "Luis", last_name: "García" },
+      { id: "s3", student_code: "IHS-2403", email: null, first_name: "Luis", last_name: "García" },
+    ],
+    courses: [
+      { id: "c1", provider_course_code: "KEY-100", name_en: "Algebra I", name_es: "Álgebra I" },
+      { id: "c2", provider_course_code: "KEY-101", name_en: "Biology", name_es: "Biología" },
+    ],
+    enrollments: [
+      { id: "e1", student_id: "s1", course_id: "c1", status: "active", start_date: "2026-08-17", target_end_date: "2027-01-29", last_pct: 40, last_date: "2026-12-07" },
+      { id: "e2", student_id: "s1", course_id: "c2", status: "active", start_date: "2026-08-17", target_end_date: "2027-01-29", last_pct: null, last_date: null },
+      { id: "e3", student_id: "s2", course_id: "c2", status: "active", start_date: "2026-08-17", target_end_date: "2027-01-29", last_pct: 10, last_date: null },
+    ],
+    studentIdentities: new Map([["name:luis perez", "s2"]]),
+    courseIdentities: new Map(),
+  };
+  const row = (data: object) => ({ data, issues: [] as never[] });
+
+  it("matches by code, email, name (any order) and remembered identity", () => {
+    const m = matchRows([
+      row({ student_external_id: "ihs-2401", course_code: "KEY-100", progress_pct: 45 }),
+      row({ student_email: "ana@x.mx", course_name: "Biología", progress_pct: 10 }),
+      row({ student_name: "Pérez Ana", course_name: "algebra i", progress_pct: 45 }),
+      row({ student_name: "Luis Perez", course_name: "Biology", progress_pct: 12 }),
+    ], cat);
+    expect(m.map((r) => [r.student_id, r.course_id, r.enrollment_id])).toEqual([["s1", "c1", "e1"], ["s1", "c2", "e2"], ["s1", "c1", "e1"], ["s2", "c2", "e3"]]);
+    expect(m.every((r) => r.issues.length === 0)).toBe(true);
+  });
+  it("flags unknown, ambiguous, unenrolled, drops and conflicting duplicates", () => {
+    const m = matchRows([
+      row({ student_name: "Zoe Unknown", course_name: "Algebra I", progress_pct: 5 }),
+      row({ student_name: "Luis García", course_name: "Algebra I", progress_pct: 5 }),
+      row({ student_email: "luis@x.mx", course_name: "Algebra I", progress_pct: 5 }),
+      row({ student_email: "ana@x.mx", course_name: "Algebr I", progress_pct: 5 }),
+      row({ student_email: "ana@x.mx", course_code: "KEY-100", progress_pct: 30 }),
+      row({ student_email: "ana@x.mx", course_code: "KEY-100", progress_pct: 35 }),
+    ], cat);
+    expect(m[0].issues).toContain("student_unmatched");
+    expect(m[1].issues).toContain("student_ambiguous");
+    expect(m[2].issues).toContain("no_enrollment");
+    expect(m[3].issues).toContain("course_unmatched");
+    expect(m[3].suggestion?.course_id).toBe("c1");
+    expect(m[4].issues).toEqual(expect.arrayContaining(["progress_drop", "duplicate"]));
+    expect(missingEnrollments(m, cat).map((e) => e.id)).toEqual(["e2", "e3"]);
+  });
+  it("identical repeats (one row per assignment) are not duplicates", () => {
+    const m = matchRows([
+      row({ student_email: "ana@x.mx", course_code: "KEY-101", progress_pct: 20, assignment_title: "Quiz 1" }),
+      row({ student_email: "ana@x.mx", course_code: "KEY-101", progress_pct: 20, assignment_title: "Lab 2" }),
+    ], cat);
+    expect(m.flatMap((r) => r.issues)).toEqual([]);
+  });
+});
