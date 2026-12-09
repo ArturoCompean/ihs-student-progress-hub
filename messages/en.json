@@ -1,0 +1,170 @@
+{
+  "app": {
+    "name": "IHS Student Progress Hub",
+    "school": "Colegio Picacho McGregor",
+    "network": "Inspired Education",
+    "tagline": "Academic monitoring for the International High School program"
+  },
+  "common": {
+    "language": "Language",
+    "spanish": "Español",
+    "english": "English",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "signOut": "Sign out",
+    "search": "Search",
+    "all": "All",
+    "clear": "Clear filters",
+    "viewAll": "View all",
+    "noResults": "No results match these filters.",
+    "comingPhase": "Available in Phase {phase}",
+    "days": "{count, plural, =0 {today} one {# day ago} other {# days ago}}",
+    "never": "No reports yet",
+    "demoData": "Fictional demo data",
+    "menu": "Menu",
+    "close": "Close"
+  },
+  "roles": {
+    "admin": "Administrator",
+    "teacher": "Teacher",
+    "student": "Student",
+    "parent": "Parent"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Use the account provided by the IHS coordination team.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "invalid": "Incorrect email or password.",
+    "inactive": "Your account is inactive. Please contact the IHS coordination team.",
+    "tooMany": "Too many attempts. Wait a minute and try again.",
+    "demoAccounts": "Demo accounts",
+    "demoPassword": "Password for all: {password}",
+    "privacy": "This platform contains information about minors. Access is restricted and logged."
+  },
+  "nav": {
+    "home": "Home",
+    "students": "Students",
+    "teachers": "Teachers",
+    "parents": "Parents",
+    "groups": "Groups",
+    "courses": "Courses & providers",
+    "schedules": "Schedules",
+    "imports": "Import reports",
+    "progress": "Progress",
+    "assignments": "Pending work",
+    "followUp": "Follow-up",
+    "attendance": "Attendance",
+    "requests": "Requests",
+    "reports": "Reports",
+    "settings": "Settings",
+    "today": "Today",
+    "myGroups": "My groups",
+    "myCourses": "My courses",
+    "mySchedule": "My schedule",
+    "pending": "Pending work",
+    "checkIn": "Check-in",
+    "children": "My children",
+    "notifications": "Notifications"
+  },
+  "status": {
+    "on_track": "On track",
+    "attention": "Needs attention",
+    "at_risk": "At risk",
+    "completed": "Completed",
+    "review": "Data needs review",
+    "no_data": "No data"
+  },
+  "admin": {
+    "greeting": "Hello, {name}",
+    "subtitle": "IHS program overview as of {date}",
+    "kpi": {
+      "students": "Active IHS students",
+      "enrollments": "Courses in progress",
+      "atRisk": "At risk",
+      "attention": "Need attention",
+      "review": "Data to review",
+      "requests": "Pending requests",
+      "avgProgress": "Average progress",
+      "vsExpected": "{gap} pts vs. expected"
+    },
+    "providers": {
+      "title": "Provider reports",
+      "lastReport": "Latest report",
+      "uploaded": "Uploaded {when}",
+      "stale": "Needs update",
+      "fresh": "Up to date",
+      "enrollments": "{count, plural, one {# enrollment} other {# enrollments}}",
+      "avg": "Avg. progress",
+      "upload": "Upload report"
+    },
+    "distribution": {
+      "title": "Academic status of courses",
+      "subtitle": "{count} active enrollments"
+    },
+    "attention": {
+      "title": "Students needing attention",
+      "subtitle": "Sorted by largest gap against expected progress",
+      "student": "Student",
+      "course": "Course",
+      "progress": "Actual vs. expected progress",
+      "gap": "Gap",
+      "status": "Status",
+      "updated": "Updated",
+      "empty": "No students need attention. Great work!"
+    },
+    "requests": {
+      "title": "Update requests",
+      "subtitle": "Requested by students and parents",
+      "allCourses": "All courses",
+      "empty": "No pending requests.",
+      "by": "Requested by {name}"
+    },
+    "followUps": {
+      "title": "Upcoming follow-ups",
+      "empty": "No follow-ups scheduled.",
+      "due": "Follow-up {date}"
+    }
+  },
+  "students": {
+    "title": "Students",
+    "subtitle": "{count, plural, one {# student} other {# students}} in the IHS program",
+    "searchPlaceholder": "Name or student ID",
+    "grade": "Grade",
+    "group": "Group",
+    "provider": "Provider",
+    "status": "Status",
+    "courses": "IHS courses",
+    "overall": "Overall progress",
+    "code": "Student ID",
+    "worstStatus": "Most critical status"
+  },
+  "student": {
+    "greeting": "Hi, {name}",
+    "todayTitle": "Today's Learning Hub Schedule",
+    "todaySubtitle": "Your Learning Hub blocks for today",
+    "noBlocksToday": "You have no Learning Hub blocks today.",
+    "nextDay": "Next day with blocks: {day}",
+    "courses": "My courses",
+    "actual": "Actual",
+    "expected": "Expected",
+    "temporaryChange": "Temporary schedule change"
+  },
+  "days": {
+    "1": "Monday",
+    "2": "Tuesday",
+    "3": "Wednesday",
+    "4": "Thursday",
+    "5": "Friday",
+    "6": "Saturday",
+    "7": "Sunday"
+  },
+  "placeholder": {
+    "teacher": "Here you will see your groups, which students go to the Learning Hub during your class, and for which subject.",
+    "parent": "Here you will see your children's progress by subject, their grades, pending work and schedule.",
+    "admin": "This section is built in Phase {phase}."
+  }
+}

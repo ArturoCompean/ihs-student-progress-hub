@@ -1,0 +1,170 @@
+{
+  "app": {
+    "name": "IHS Student Progress Hub",
+    "school": "Colegio Picacho McGregor",
+    "network": "Inspired Education",
+    "tagline": "Seguimiento académico del programa International High School"
+  },
+  "common": {
+    "language": "Idioma",
+    "spanish": "Español",
+    "english": "English",
+    "theme": "Tema",
+    "light": "Claro",
+    "dark": "Oscuro",
+    "signOut": "Cerrar sesión",
+    "search": "Buscar",
+    "all": "Todos",
+    "clear": "Limpiar filtros",
+    "viewAll": "Ver todo",
+    "noResults": "No hay resultados con estos filtros.",
+    "comingPhase": "Disponible en la Fase {phase}",
+    "days": "{count, plural, =0 {hoy} one {hace # día} other {hace # días}}",
+    "never": "Sin reportes",
+    "demoData": "Datos ficticios de demostración",
+    "menu": "Menú",
+    "close": "Cerrar"
+  },
+  "roles": {
+    "admin": "Administrador",
+    "teacher": "Maestro",
+    "student": "Alumno",
+    "parent": "Padre o madre"
+  },
+  "auth": {
+    "title": "Inicia sesión",
+    "subtitle": "Usa la cuenta que te asignó la coordinación IHS.",
+    "email": "Correo electrónico",
+    "password": "Contraseña",
+    "submit": "Entrar",
+    "submitting": "Entrando…",
+    "invalid": "Correo o contraseña incorrectos.",
+    "inactive": "Tu cuenta está desactivada. Contacta a la coordinación IHS.",
+    "tooMany": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
+    "demoAccounts": "Cuentas de demostración",
+    "demoPassword": "Contraseña para todas: {password}",
+    "privacy": "Esta plataforma contiene información de menores. El acceso está restringido y queda registrado."
+  },
+  "nav": {
+    "home": "Inicio",
+    "students": "Alumnos",
+    "teachers": "Maestros",
+    "parents": "Padres",
+    "groups": "Grupos",
+    "courses": "Cursos y proveedores",
+    "schedules": "Horarios",
+    "imports": "Importar reportes",
+    "progress": "Progreso",
+    "assignments": "Tareas pendientes",
+    "followUp": "Seguimiento",
+    "attendance": "Asistencia",
+    "requests": "Solicitudes",
+    "reports": "Reportes",
+    "settings": "Configuración",
+    "today": "Hoy",
+    "myGroups": "Mis grupos",
+    "myCourses": "Mis cursos",
+    "mySchedule": "Mi horario",
+    "pending": "Pendientes",
+    "checkIn": "Check-in",
+    "children": "Mis hijos",
+    "notifications": "Notificaciones"
+  },
+  "status": {
+    "on_track": "En tiempo",
+    "attention": "Necesita atención",
+    "at_risk": "En riesgo",
+    "completed": "Completado",
+    "review": "Datos a revisar",
+    "no_data": "Sin datos"
+  },
+  "admin": {
+    "greeting": "Hola, {name}",
+    "subtitle": "Resumen del programa IHS al {date}",
+    "kpi": {
+      "students": "Alumnos IHS activos",
+      "enrollments": "Cursos en curso",
+      "atRisk": "En riesgo",
+      "attention": "Necesitan atención",
+      "review": "Datos a revisar",
+      "requests": "Solicitudes pendientes",
+      "avgProgress": "Avance promedio",
+      "vsExpected": "{gap} pts vs. esperado"
+    },
+    "providers": {
+      "title": "Reportes de proveedores",
+      "lastReport": "Último reporte",
+      "uploaded": "Cargado {when}",
+      "stale": "Requiere actualización",
+      "fresh": "Al día",
+      "enrollments": "{count, plural, one {# inscripción} other {# inscripciones}}",
+      "avg": "Avance prom.",
+      "upload": "Subir reporte"
+    },
+    "distribution": {
+      "title": "Estado académico de los cursos",
+      "subtitle": "{count} inscripciones activas"
+    },
+    "attention": {
+      "title": "Alumnos que requieren atención",
+      "subtitle": "Ordenados por mayor atraso contra el avance esperado",
+      "student": "Alumno",
+      "course": "Curso",
+      "progress": "Avance real vs. esperado",
+      "gap": "Diferencia",
+      "status": "Estado",
+      "updated": "Actualizado",
+      "empty": "Ningún alumno requiere atención. ¡Excelente!"
+    },
+    "requests": {
+      "title": "Solicitudes de actualización",
+      "subtitle": "Pedidas por alumnos y padres",
+      "allCourses": "Todos los cursos",
+      "empty": "No hay solicitudes pendientes.",
+      "by": "Pidió {name}"
+    },
+    "followUps": {
+      "title": "Seguimientos próximos",
+      "empty": "No hay seguimientos programados.",
+      "due": "Seguimiento {date}"
+    }
+  },
+  "students": {
+    "title": "Alumnos",
+    "subtitle": "{count, plural, one {# alumno} other {# alumnos}} en el programa IHS",
+    "searchPlaceholder": "Nombre o matrícula",
+    "grade": "Grado",
+    "group": "Grupo",
+    "provider": "Proveedor",
+    "status": "Estado",
+    "courses": "Cursos IHS",
+    "overall": "Avance general",
+    "code": "Matrícula",
+    "worstStatus": "Estado más crítico"
+  },
+  "student": {
+    "greeting": "Hola, {name}",
+    "todayTitle": "Today's Learning Hub Schedule",
+    "todaySubtitle": "Tu horario del Learning Hub para hoy",
+    "noBlocksToday": "Hoy no tienes bloques en el Learning Hub.",
+    "nextDay": "Próximo día con bloques: {day}",
+    "courses": "Mis cursos",
+    "actual": "Real",
+    "expected": "Esperado",
+    "temporaryChange": "Cambio temporal de horario"
+  },
+  "days": {
+    "1": "Lunes",
+    "2": "Martes",
+    "3": "Miércoles",
+    "4": "Jueves",
+    "5": "Viernes",
+    "6": "Sábado",
+    "7": "Domingo"
+  },
+  "placeholder": {
+    "teacher": "Aquí verás tus grupos, qué alumnos salen al Learning Hub durante tu clase y con qué materia.",
+    "parent": "Aquí verás el avance de tus hijos por materia, sus calificaciones, pendientes y horario.",
+    "admin": "Esta sección se construye en la Fase {phase}."
+  }
+}

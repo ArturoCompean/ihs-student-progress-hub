@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# IHS Student Progress Hub
 
-## Getting Started
+Plataforma de seguimiento académico del programa International High School (IHS) de Colegio Picacho McGregor (Inspired Education). Consolida el avance de Keystone, Nelson Academy DLX y USPA, y muestra a cada rol (administrador, maestro, alumno, padre) solo lo que le corresponde. Interfaz bilingüe español / inglés.
 
-First, run the development server:
+> Todos los datos incluidos son **ficticios**. No cargues datos reales hasta configurar Supabase en producción.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Stack
+
+Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · next-intl · Supabase (PostgreSQL + Auth + Storage) · Zod · Vitest · Playwright.
+
+## Estructura
+
+```
+supabase/migrations/0001_schema.sql   29 tablas, restricción anti-choques de horario, historial inmutable, vistas
+supabase/migrations/0002_rls.sql      Seguridad por filas (RLS) por rol, auditoría, solicitudes de actualización
+supabase/seed.sql                     Datos ficticios (generado por scripts/generate-seed.mts)
+supabase/tests/                       Pruebas SQL de permisos, horarios e historial
+messages/es.json, messages/en.json    Todos los textos de la interfaz
+src/lib/db.ts                         Acceso a datos: cada consulta corre como el usuario (RLS activo)
+src/lib/auth/                         Sesión (Supabase Auth en producción, auth local en desarrollo)
+src/app/[locale]/(app)/admin          Dashboard de administrador y lista de alumnos
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Correr en local (sin Supabase)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Requiere Node 22+ y PostgreSQL 15+.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+createdb ihs_dev
+psql -d ihs_dev -f supabase/tests/00_local_auth_stub.sql   # simula el esquema auth de Supabase
+for f in supabase/migrations/*.sql; do psql -d ihs_dev -f $f; done
+psql -d ihs_dev -c "grant select, insert, update, delete on all tables in schema public to authenticated"
+psql -d ihs_dev -f supabase/seed.sql
+cp .env.example .env.local   # pon DATABASE_URL y AUTH_SECRET
+npm run dev
+```
 
-## Learn More
+Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `mariana.torres@demo.ihs.school` (maestra), `john.smith@demo.ihs.school` (alumno), `emily.smith.familia@demo.ihs.school` (madre).
 
-To learn more about Next.js, take a look at the following resources:
+## Correr en Supabase
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Crea un proyecto en Supabase (región más cercana: `us-east` o `us-west`).
+2. Ejecuta `supabase/migrations/*.sql` en orden (SQL Editor o `supabase db push`). **No** ejecutes `00_local_auth_stub.sql`.
+3. Para demo, ejecuta `supabase/seed.sql`.
+4. En Vercel define `DATABASE_URL` (Transaction pooler), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Pruebas
 
-## Deploy on Vercel
+```bash
+npm test                 # reglas de estado, paridad de traducciones
+./scripts/test-db.sh     # 40 pruebas de RLS, horarios e historial en PostgreSQL local
+node scripts/screenshots.mjs http://localhost:3000 screenshots
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Fases
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. ✅ Arquitectura, esquema + RLS, autenticación y roles, i18n, dashboard de administrador
+2. Inscripciones y horarios individuales del Learning Hub
+3. Portal del maestro
+4. Importación Excel/CSV de proveedores
+5. Progreso, historial y alertas
+6. Portales de alumno y padre
+7. Notificaciones, asistencia QR, reportes

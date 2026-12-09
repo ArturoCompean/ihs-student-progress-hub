@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Brand placeholders until the school's official palette is confirmed. */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-jakarta), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-brand-50: #eef3fb;
+  --color-brand-100: #d9e3f5;
+  --color-brand-200: #b4c7ea;
+  --color-brand-300: #85a3d9;
+  --color-brand-400: #5479c2;
+  --color-brand-500: #345aa6;
+  --color-brand-600: #254686;
+  --color-brand-700: #1d386b;
+  --color-brand-800: #172c54;
+  --color-brand-900: #122141;
+  --color-brand-950: #0b152b;
+
+  --color-gold-400: #e2c164;
+  --color-gold-500: #c9a227;
+  --color-gold-600: #a8851b;
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --surface: #f6f7fb;
+  --card: #ffffff;
+  --border: #e5e8ef;
+  --ink: #0f172a;
+  --muted: #64748b;
+  color-scheme: light;
+}
+.dark {
+  --surface: #0b1120;
+  --card: #111a2e;
+  --border: #1f2a44;
+  --ink: #e5e9f2;
+  --muted: #94a3b8;
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: var(--surface);
+  --color-card: var(--card);
+  --color-line: var(--border);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  font-feature-settings: "cv11", "ss01";
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
 }
