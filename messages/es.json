@@ -29,7 +29,8 @@
     "admin": "Administrador",
     "teacher": "Maestro",
     "student": "Alumno",
-    "parent": "Padre o madre"
+    "parent": "Padre o madre",
+    "coordinator": "Coordinación / Dirección"
   },
   "auth": {
     "title": "Inicia sesión",
@@ -68,7 +69,9 @@
     "pending": "Pendientes",
     "checkIn": "Check-in",
     "children": "Mis hijos",
-    "notifications": "Notificaciones"
+    "notifications": "Notificaciones",
+    "schedule": "Horario",
+    "readOnly": "Solo lectura"
   },
   "status": {
     "on_track": "En tiempo",
@@ -140,7 +143,12 @@
     "courses": "Cursos IHS",
     "overall": "Avance general",
     "code": "Matrícula",
-    "worstStatus": "Estado más crítico"
+    "worstStatus": "Estado más crítico",
+    "course": "Materia",
+    "groupBy": "Agrupar por",
+    "none": "Sin agrupar",
+    "noCourse": "Sin materias",
+    "profile": "Ver ficha"
   },
   "student": {
     "greeting": "Hola, {name}",
@@ -166,5 +174,104 @@
     "teacher": "Aquí verás tus grupos, qué alumnos salen al Learning Hub durante tu clase y con qué materia.",
     "parent": "Aquí verás el avance de tus hijos por materia, sus calificaciones, pendientes y horario.",
     "admin": "Esta sección se construye en la Fase {phase}."
+  },
+  "schedule": {
+    "title": "Horarios del Learning Hub",
+    "subtitle": "Cada bloque pertenece a una materia específica del alumno",
+    "weekly": "Horario semanal",
+    "daily": "Hoy",
+    "week": "Semana",
+    "day": "Día",
+    "weekOf": "Semana del {date}",
+    "prevWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "thisWeek": "Esta semana",
+    "prevDay": "Día anterior",
+    "nextDay": "Día siguiente",
+    "print": "Imprimir",
+    "exportIcs": "Agregar a calendario (.ics)",
+    "blocksPerWeek": "{count, plural, =0 {sin bloques} one {# bloque por semana} other {# bloques por semana}}",
+    "noSchedule": "Curso sin horario asignado",
+    "edit": "Editar horario",
+    "bulk": "Cambio masivo",
+    "addBlock": "Agregar bloque",
+    "editBlock": "Editar bloque",
+    "clickHint": "Haz clic en un espacio vacío para agregar un bloque, o en un bloque para editarlo.",
+    "course": "Materia",
+    "dayOfWeek": "Día",
+    "period": "Periodo",
+    "customTime": "Horario personalizado",
+    "start": "Inicio",
+    "end": "Fin",
+    "location": "Ubicación",
+    "effectiveFrom": "Vigente desde",
+    "effectiveTo": "Vigente hasta (opcional)",
+    "save": "Guardar",
+    "saving": "Guardando…",
+    "remove": "Quitar bloque",
+    "removeConfirm": "¿Quitar este bloque desde hoy? Las semanas anteriores conservan su historial.",
+    "cancel": "Cancelar",
+    "saved": "Horario guardado.",
+    "errors": {
+      "conflict": "Este bloque choca con otro horario del alumno:",
+      "invalid": "Revisa los datos del formulario.",
+      "endBeforeStart": "La hora o fecha final debe ser posterior a la inicial.",
+      "duplicate": "El alumno ya está inscrito en ese curso.",
+      "forbidden": "No tienes permiso para hacer cambios.",
+      "unknown": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "enrollments": {
+      "title": "Cursos IHS inscritos",
+      "add": "Inscribir en un curso",
+      "start": "Inicio",
+      "target": "Fecha meta",
+      "status": "Estado",
+      "empty": "El alumno no tiene cursos inscritos.",
+      "statuses": {
+        "active": "Activo",
+        "paused": "En pausa",
+        "withdrawn": "Baja",
+        "completed": "Terminado"
+      }
+    },
+    "exceptions": {
+      "title": "Cambios temporales",
+      "subtitle": "Modifican un día específico sin tocar el horario base",
+      "add": "Agregar cambio temporal",
+      "date": "Fecha",
+      "kind": "Tipo de cambio",
+      "kinds": {
+        "cancel": "Cancelar bloque",
+        "move": "Mover bloque",
+        "add": "Bloque extra"
+      },
+      "block": "Bloque afectado",
+      "reason": "Motivo",
+      "empty": "No hay cambios temporales próximos.",
+      "remove": "Eliminar"
+    },
+    "bulkPage": {
+      "title": "Cambio masivo de horario",
+      "subtitle": "Aplica el mismo patrón a varios alumnos inscritos en una materia. Si un alumno tiene choque, no se aplica nada.",
+      "chooseCourse": "Elige la materia",
+      "students": "Alumnos inscritos",
+      "selectAll": "Seleccionar todos",
+      "pattern": "Bloques semanales",
+      "replace": "Reemplazar el horario actual de esta materia",
+      "apply": "Aplicar a {count, plural, one {# alumno} other {# alumnos}}",
+      "applied": "Listo: se crearon {count} bloques.",
+      "pickPeriods": "Marca los periodos en la cuadrícula"
+    },
+    "overview": {
+      "student": "Alumno",
+      "courses": "Materias y bloques",
+      "total": "Bloques",
+      "missing": "{count, plural, one {# materia sin horario} other {# materias sin horario}}"
+    }
+  },
+  "parent": {
+    "title": "Mis hijos",
+    "childSchedule": "Horario de {name}",
+    "noChildren": "No hay alumnos vinculados a tu cuenta."
   }
 }

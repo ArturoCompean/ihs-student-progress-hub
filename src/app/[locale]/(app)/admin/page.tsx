@@ -11,7 +11,7 @@ export const metadata = { title: "Admin" };
 export default async function AdminDashboard({ params }: { params: Promise<{ locale: "es" | "en" }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const profile = await requireRole(locale, "admin");
+  const profile = await requireRole(locale, "admin", "coordinator");
   const t = await getTranslations();
   const format = await getFormatter();
   const { kpis, providers, distribution, attention, requests, followUps } = await getAdminDashboard(profile.id, locale);

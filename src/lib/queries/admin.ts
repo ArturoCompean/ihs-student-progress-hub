@@ -94,7 +94,7 @@ export type StudentListRow = {
   overall: number | null; overall_expected: number | null; statuses: AcademicStatus[];
   courses: { name: string; color: string; provider: string; status: AcademicStatus; progress: number | null }[];
 };
-export type StudentFilters = { q?: string; grade?: string; group?: string; provider?: string; status?: string };
+export type StudentFilters = { q?: string; grade?: string; group?: string; provider?: string; course?: string; status?: string };
 
 export async function getStudentList(userId: string, locale: "es" | "en", f: StudentFilters) {
   const nameCol = locale === "es" ? "name_es" : "name_en";
@@ -122,6 +122,8 @@ export async function getStudentList(userId: string, locale: "es" | "en", f: Stu
         and (${f.provider ?? null}::uuid is null or exists (
           select 1 from enrollments e join courses c2 on c2.id = e.course_id
           where e.student_id = s.id and c2.provider_id = ${f.provider ?? null}::uuid))
+        and (${f.course ?? null}::uuid is null or exists (
+          select 1 from enrollments e3 where e3.student_id = s.id and e3.status = 'active' and e3.course_id = ${f.course ?? null}::uuid))
         and (${f.status ?? null}::text is null or exists (
           select 1 from v_enrollment_progress v2 where v2.student_id = s.id and v2.academic_status = ${f.status ?? null}::text))
       group by s.id, g.${tx(nameCol)}, g.sort_order, gr.name
@@ -134,6 +136,9 @@ export async function getStudentList(userId: string, locale: "es" | "en", f: Stu
       join school_years y on y.id = gr.school_year_id and y.is_current
       order by g.sort_order, gr.name`;
     const providers = await tx<{ id: string; name: string }[]>`select id, short_name as name from providers order by code`;
-    return { rows, grades, groups, providers };
+    const courses = await tx<{ id: string; name: string; provider: string }[]>`
+      select c.id, c.${tx(nameCol)} as name, p.short_name as provider from courses c join providers p on p.id = c.provider_id
+      where c.is_active order by c.${tx(nameCol)}`;
+    return { rows, grades, groups, providers, courses };
   });
 }

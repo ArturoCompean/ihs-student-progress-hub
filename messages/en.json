@@ -29,7 +29,8 @@
     "admin": "Administrator",
     "teacher": "Teacher",
     "student": "Student",
-    "parent": "Parent"
+    "parent": "Parent",
+    "coordinator": "Coordination / Leadership"
   },
   "auth": {
     "title": "Sign in",
@@ -68,7 +69,9 @@
     "pending": "Pending work",
     "checkIn": "Check-in",
     "children": "My children",
-    "notifications": "Notifications"
+    "notifications": "Notifications",
+    "schedule": "Schedule",
+    "readOnly": "Read only"
   },
   "status": {
     "on_track": "On track",
@@ -140,7 +143,12 @@
     "courses": "IHS courses",
     "overall": "Overall progress",
     "code": "Student ID",
-    "worstStatus": "Most critical status"
+    "worstStatus": "Most critical status",
+    "course": "Course",
+    "groupBy": "Group by",
+    "none": "No grouping",
+    "noCourse": "No courses",
+    "profile": "View profile"
   },
   "student": {
     "greeting": "Hi, {name}",
@@ -166,5 +174,104 @@
     "teacher": "Here you will see your groups, which students go to the Learning Hub during your class, and for which subject.",
     "parent": "Here you will see your children's progress by subject, their grades, pending work and schedule.",
     "admin": "This section is built in Phase {phase}."
+  },
+  "schedule": {
+    "title": "Learning Hub schedules",
+    "subtitle": "Every block belongs to one specific course of the student",
+    "weekly": "Weekly schedule",
+    "daily": "Today",
+    "week": "Week",
+    "day": "Day",
+    "weekOf": "Week of {date}",
+    "prevWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "prevDay": "Previous day",
+    "nextDay": "Next day",
+    "print": "Print",
+    "exportIcs": "Add to calendar (.ics)",
+    "blocksPerWeek": "{count, plural, =0 {no blocks} one {# block per week} other {# blocks per week}}",
+    "noSchedule": "Course has no schedule yet",
+    "edit": "Edit schedule",
+    "bulk": "Bulk change",
+    "addBlock": "Add block",
+    "editBlock": "Edit block",
+    "clickHint": "Click an empty space to add a block, or a block to edit it.",
+    "course": "Course",
+    "dayOfWeek": "Day",
+    "period": "Period",
+    "customTime": "Custom time",
+    "start": "Start",
+    "end": "End",
+    "location": "Location",
+    "effectiveFrom": "Effective from",
+    "effectiveTo": "Effective until (optional)",
+    "save": "Save",
+    "saving": "Saving…",
+    "remove": "Remove block",
+    "removeConfirm": "Remove this block from today on? Past weeks keep their history.",
+    "cancel": "Cancel",
+    "saved": "Schedule saved.",
+    "errors": {
+      "conflict": "This block clashes with another block in the student's schedule:",
+      "invalid": "Please check the form.",
+      "endBeforeStart": "The end time or date must be after the start.",
+      "duplicate": "The student is already enrolled in that course.",
+      "forbidden": "You don't have permission to make changes.",
+      "unknown": "Could not save. Please try again."
+    },
+    "enrollments": {
+      "title": "Enrolled IHS courses",
+      "add": "Enroll in a course",
+      "start": "Start",
+      "target": "Target date",
+      "status": "Status",
+      "empty": "The student has no enrolled courses.",
+      "statuses": {
+        "active": "Active",
+        "paused": "Paused",
+        "withdrawn": "Withdrawn",
+        "completed": "Completed"
+      }
+    },
+    "exceptions": {
+      "title": "Temporary changes",
+      "subtitle": "Change a specific day without touching the base schedule",
+      "add": "Add temporary change",
+      "date": "Date",
+      "kind": "Type of change",
+      "kinds": {
+        "cancel": "Cancel block",
+        "move": "Move block",
+        "add": "Extra block"
+      },
+      "block": "Affected block",
+      "reason": "Reason",
+      "empty": "No upcoming temporary changes.",
+      "remove": "Delete"
+    },
+    "bulkPage": {
+      "title": "Bulk schedule change",
+      "subtitle": "Apply the same pattern to several students enrolled in one course. If any student has a clash, nothing is applied.",
+      "chooseCourse": "Choose the course",
+      "students": "Enrolled students",
+      "selectAll": "Select all",
+      "pattern": "Weekly blocks",
+      "replace": "Replace the current schedule for this course",
+      "apply": "Apply to {count, plural, one {# student} other {# students}}",
+      "applied": "Done: {count} blocks created.",
+      "pickPeriods": "Tick the periods in the grid"
+    },
+    "overview": {
+      "student": "Student",
+      "courses": "Courses and blocks",
+      "total": "Blocks",
+      "missing": "{count, plural, one {# course without schedule} other {# courses without schedule}}"
+    }
+  },
+  "parent": {
+    "title": "My children",
+    "childSchedule": "{name}'s schedule",
+    "noChildren": "No students are linked to your account."
   }
 }

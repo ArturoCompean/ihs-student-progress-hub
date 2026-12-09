@@ -27,6 +27,7 @@ set role authenticated;
 select from pg_temp.login('admin@demo.ihs.school');
 select from pg_temp.check((select count(*) from students) = 24, 'admin sees all 24 students');
 select from pg_temp.check((select count(*) from interventions) > 0, 'admin sees interventions');
+select from pg_temp.check((select count(*) from intervention_notes) > 0, 'admin sees confidential notes');
 select from pg_temp.check((select count(*) from provider_reports) = 12, 'admin sees 12 provider reports');
 select from pg_temp.check((select count(*) from progress_records where review_status = 'pending') = 1, 'progress drop flagged for review');
 select from pg_temp.check((select count(*) from v_enrollment_progress where academic_status = 'review') = 1, 'flagged enrollment shows status review');
@@ -92,8 +93,28 @@ select from pg_temp.login('mariana.torres@demo.ihs.school');
 select from pg_temp.check((select count(*) from students) = (select n from expected_teacher), 'teacher sees exactly students of own groups');
 select from pg_temp.check((select count(*) from students) < 24, 'teacher does not see everyone');
 select from pg_temp.check((select count(*) from interventions) = 0, 'teacher cannot see interventions');
+select from pg_temp.check((select count(*) from intervention_notes) = 0, 'teacher cannot see confidential notes');
 select from pg_temp.check((select count(*) from progress_records) = 0, 'teacher cannot see grades while setting is off');
 select from pg_temp.check((select count(*) from class_sessions) > 0, 'teacher sees own regular classes');
+
+-- ── Coordinator / leadership ──
+select from pg_temp.login('direccion@demo.ihs.school');
+select from pg_temp.check((select count(*) from students) = 24, 'coordinator sees all students');
+select from pg_temp.check((select count(*) from progress_records) > 0, 'coordinator sees progress');
+select from pg_temp.check((select count(*) from schedule_slots) >= 144, 'coordinator sees all schedules');
+select from pg_temp.check((select count(*) from interventions) > 0, 'coordinator sees follow-up records');
+select from pg_temp.check((select count(*) from intervention_notes) = 0, 'coordinator cannot read confidential notes');
+select from pg_temp.check((select count(*) from audit_log) = 0, 'coordinator cannot read audit log');
+do $$ begin
+  update students set first_name = 'X' where true;
+  if exists (select 1 from students where first_name = 'X') then raise exception 'FAIL: coordinator edited students'; end if;
+  raise notice 'ok  coordinator cannot edit students';
+end $$;
+do $$ begin
+  delete from schedule_slots where true;
+  if (select count(*) from schedule_slots) = 0 then raise exception 'FAIL: coordinator deleted schedules'; end if;
+  raise notice 'ok  coordinator cannot delete schedules';
+end $$;
 
 -- ── Anonymous / unknown user ──
 select set_config('request.jwt.claim.sub', '', false);

@@ -36,7 +36,7 @@ cp .env.example .env.local   # pon DATABASE_URL y AUTH_SECRET
 npm run dev
 ```
 
-Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `mariana.torres@demo.ihs.school` (maestra), `john.smith@demo.ihs.school` (alumno), `emily.smith.familia@demo.ihs.school` (madre).
+Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `direccion@demo.ihs.school` (coordinación, solo lectura), `mariana.torres@demo.ihs.school` (maestra), `john.smith@demo.ihs.school` (alumno), `emily.smith.familia@demo.ihs.school` (madre).
 
 ## Correr en Supabase
 
@@ -49,14 +49,15 @@ Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `mariana.torres
 
 ```bash
 npm test                 # reglas de estado, paridad de traducciones
-./scripts/test-db.sh     # 40 pruebas de RLS, horarios e historial en PostgreSQL local
+./scripts/test-db.sh     # 50 pruebas de RLS, horarios e historial en PostgreSQL local
+node scripts/e2e-phase2.mjs http://localhost:3000 <id-de-john> screenshots   # 15 pruebas de flujo
 node scripts/screenshots.mjs http://localhost:3000 screenshots
 ```
 
 ## Fases
 
 1. ✅ Arquitectura, esquema + RLS, autenticación y roles, i18n, dashboard de administrador
-2. Inscripciones y horarios individuales del Learning Hub
+2. ✅ Inscripciones, horarios individuales del Learning Hub, excepciones, cambio masivo, impresión y .ics; rol de coordinación (solo lectura)
 3. Portal del maestro
 4. Importación Excel/CSV de proveedores
 5. Progreso, historial y alertas

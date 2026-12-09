@@ -12,7 +12,7 @@ import { createSupabaseServerClient, supabaseConfigured } from "@/lib/supabase/s
  *                auth.users and issues a signed, httpOnly session cookie. Disabled in production unless
  *                ALLOW_LOCAL_AUTH=true is set explicitly.
  */
-export type Role = "admin" | "teacher" | "student" | "parent";
+export type Role = "admin" | "coordinator" | "teacher" | "student" | "parent";
 export type Profile = { id: string; role: Role; full_name: string; email: string; preferred_locale: "es" | "en"; is_active: boolean };
 
 const COOKIE = "ihs_session";
@@ -127,6 +127,7 @@ export const getCurrentProfile = cache(async (): Promise<Profile | null> => {
 
 export const roleHome: Record<Role, string> = {
   admin: "/admin",
+  coordinator: "/admin",
   teacher: "/teacher",
   student: "/student",
   parent: "/parent",
