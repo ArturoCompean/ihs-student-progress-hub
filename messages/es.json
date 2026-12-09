@@ -273,5 +273,41 @@
     "title": "Mis hijos",
     "childSchedule": "Horario de {name}",
     "noChildren": "No hay alumnos vinculados a tu cuenta."
+  },
+  "teacher": {
+    "todayTitle": "Mis clases y el Learning Hub",
+    "todaySubtitle": "Quién sale de tu clase al Learning Hub, a qué materia y dónde",
+    "date": "Fecha",
+    "time": "Hora",
+    "now": "Ahora",
+    "clearTime": "Todo el día",
+    "goesToHub": "{count, plural, one {# alumno va al Learning Hub} other {# alumnos van al Learning Hub}}",
+    "staysInClass": "{count, plural, one {# alumno se queda en el salón} other {# alumnos se quedan en el salón}}",
+    "stays": "Se queda en el salón",
+    "leaves": "Sale al Learning Hub",
+    "noClasses": "No tienes clases este día con los filtros elegidos.",
+    "noIhsStudents": "Este grupo no tiene alumnos IHS.",
+    "inProgress": "En curso",
+    "temporary": "Cambio temporal",
+    "groupsTitle": "Mis grupos",
+    "groupsSubtitle": "Alumnos IHS de tus grupos, sus materias y proveedores",
+    "progressHidden": "La coordinación no ha habilitado que los maestros vean el avance.",
+    "viewSchedule": "Ver horario",
+    "weekTitle": "Horario semanal del grupo",
+    "weekSubtitle": "Bloques del Learning Hub de cada alumno; tus clases con este grupo aparecen resaltadas",
+    "yourClass": "Tu clase",
+    "chooseGroup": "Grupo",
+    "studentSchedule": "Horario de {name}"
+  },
+  "adminTeachers": {
+    "title": "Maestros",
+    "subtitle": "Grupos asignados a cada maestro y alumnos IHS a su cargo",
+    "groups": "Grupos",
+    "ihsStudents": "Alumnos IHS",
+    "classes": "Clases por semana",
+    "assign": "Asignar grupo",
+    "subject": "Materia que imparte",
+    "remove": "Quitar",
+    "none": "Sin grupos asignados"
   }
 }

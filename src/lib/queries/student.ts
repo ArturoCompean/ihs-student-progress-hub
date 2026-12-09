@@ -44,3 +44,8 @@ export async function getStudentHome(userId: string, locale: "es" | "en", date: 
     return { student, blocks, nextDay: next?.day ?? null, courses };
   });
 }
+
+/** School-local time (HH:MM). */
+export function schoolNow(tz = "America/Mexico_City") {
+  return new Intl.DateTimeFormat("en-GB", { timeZone: tz, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date());
+}

@@ -142,3 +142,29 @@ export async function getStudentList(userId: string, locale: "es" | "en", f: Stu
     return { rows, grades, groups, providers, courses };
   });
 }
+
+export type TeacherRow = {
+  id: string; name: string; email: string; employee_code: string | null; classes: number; ihs_students: number;
+  groups: { id: string; label: string; subject: string | null }[];
+};
+
+export async function getTeachersAdmin(userId: string, locale: "es" | "en") {
+  const nameCol = locale === "es" ? "name_es" : "name_en";
+  return withUser(userId, async (tx) => {
+    const teachers = await tx<TeacherRow[]>`
+      select t.id, t.first_name || ' ' || t.last_name as name, t.email, t.employee_code,
+             (select count(*)::int from class_sessions cs where cs.teacher_id = t.id) as classes,
+             (select count(distinct s.id)::int from teacher_groups tg2 join students s on s.group_id = tg2.group_id and s.is_ihs_active where tg2.teacher_id = t.id) as ihs_students,
+             coalesce(json_agg(json_build_object('id', gr.id, 'label', g.${tx(nameCol)} || ' ' || gr.name, 'subject', tg.regular_subject)
+               order by g.sort_order, gr.name) filter (where gr.id is not null), '[]') as groups
+      from teachers t
+      left join teacher_groups tg on tg.teacher_id = t.id
+      left join groups gr on gr.id = tg.group_id
+      left join grades g on g.id = gr.grade_id
+      group by t.id order by t.last_name, t.first_name`;
+    const groups = await tx<{ id: string; label: string }[]>`
+      select gr.id, g.${tx(nameCol)} || ' ' || gr.name as label from groups gr join grades g on g.id = gr.grade_id
+      join school_years y on y.id = gr.school_year_id and y.is_current order by g.sort_order, gr.name`;
+    return { teachers, groups };
+  });
+}

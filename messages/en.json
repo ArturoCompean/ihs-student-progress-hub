@@ -273,5 +273,41 @@
     "title": "My children",
     "childSchedule": "{name}'s schedule",
     "noChildren": "No students are linked to your account."
+  },
+  "teacher": {
+    "todayTitle": "My classes and the Learning Hub",
+    "todaySubtitle": "Who leaves your class for the Learning Hub, for which course and where",
+    "date": "Date",
+    "time": "Time",
+    "now": "Now",
+    "clearTime": "All day",
+    "goesToHub": "{count, plural, one {# student goes to the Learning Hub} other {# students go to the Learning Hub}}",
+    "staysInClass": "{count, plural, one {# student stays in class} other {# students stay in class}}",
+    "stays": "Stays in class",
+    "leaves": "Goes to the Learning Hub",
+    "noClasses": "You have no classes on this day with the selected filters.",
+    "noIhsStudents": "This group has no IHS students.",
+    "inProgress": "In progress",
+    "temporary": "Temporary change",
+    "groupsTitle": "My groups",
+    "groupsSubtitle": "IHS students in your groups, their courses and providers",
+    "progressHidden": "The coordination team has not enabled progress for teachers.",
+    "viewSchedule": "View schedule",
+    "weekTitle": "Group weekly schedule",
+    "weekSubtitle": "Each student's Learning Hub blocks; your classes with this group are highlighted",
+    "yourClass": "Your class",
+    "chooseGroup": "Group",
+    "studentSchedule": "{name}'s schedule"
+  },
+  "adminTeachers": {
+    "title": "Teachers",
+    "subtitle": "Groups assigned to each teacher and the IHS students they have",
+    "groups": "Groups",
+    "ihsStudents": "IHS students",
+    "classes": "Classes per week",
+    "assign": "Assign group",
+    "subject": "Subject taught",
+    "remove": "Remove",
+    "none": "No groups assigned"
   }
 }

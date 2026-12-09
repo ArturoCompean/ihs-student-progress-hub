@@ -49,8 +49,9 @@ Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `direccion@demo
 
 ```bash
 npm test                 # reglas de estado, paridad de traducciones
-./scripts/test-db.sh     # 50 pruebas de RLS, horarios e historial en PostgreSQL local
+./scripts/test-db.sh     # 56 pruebas de RLS, horarios e historial en PostgreSQL local
 node scripts/e2e-phase2.mjs http://localhost:3000 <id-de-john> screenshots   # 15 pruebas de flujo
+node scripts/e2e-phase3.mjs http://localhost:3000 screenshots <id-alumno-fuera-de-sus-grupos>   # 11 pruebas del portal del maestro
 node scripts/screenshots.mjs http://localhost:3000 screenshots
 ```
 
@@ -58,7 +59,7 @@ node scripts/screenshots.mjs http://localhost:3000 screenshots
 
 1. ✅ Arquitectura, esquema + RLS, autenticación y roles, i18n, dashboard de administrador
 2. ✅ Inscripciones, horarios individuales del Learning Hub, excepciones, cambio masivo, impresión y .ics; rol de coordinación (solo lectura)
-3. Portal del maestro
+3. ✅ Portal del maestro: clases del día con quién sale al Learning Hub, mis grupos, horario semanal por grupo; administración de maestros y grupos
 4. Importación Excel/CSV de proveedores
 5. Progreso, historial y alertas
 6. Portales de alumno y padre

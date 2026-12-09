@@ -96,6 +96,23 @@ select from pg_temp.check((select count(*) from interventions) = 0, 'teacher can
 select from pg_temp.check((select count(*) from intervention_notes) = 0, 'teacher cannot see confidential notes');
 select from pg_temp.check((select count(*) from progress_records) = 0, 'teacher cannot see grades while setting is off');
 select from pg_temp.check((select count(*) from class_sessions) > 0, 'teacher sees own regular classes');
+select from pg_temp.check(not exists (
+  select 1 from class_sessions cs join teachers t on t.id = cs.teacher_id where t.email <> 'mariana.torres@demo.ihs.school'
+), 'teacher sees only own classes');
+select from pg_temp.check((select count(*) from schedule_slots) > 0, 'teacher sees schedules of own students');
+select from pg_temp.check(not exists (
+  select 1 from schedule_slots sl join students s on s.id = sl.student_id
+  where not exists (select 1 from teacher_groups tg join teachers t on t.id = tg.teacher_id
+                    where t.email = 'mariana.torres@demo.ihs.school' and tg.group_id = s.group_id)
+), 'teacher sees no schedule outside own groups');
+do $$ begin
+  insert into teacher_groups (teacher_id, group_id) select current_teacher_id(), id from groups
+  where id not in (select group_id from teacher_groups) limit 1;
+  raise exception 'FAIL: teacher assigned self a group';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  teacher cannot assign groups to self';
+end $$;
 
 -- ── Coordinator / leadership ──
 select from pg_temp.login('direccion@demo.ihs.school');
@@ -154,6 +171,16 @@ select from pg_temp.check(true, 'same slot in a later effective range accepted')
 select from pg_temp.check(not exists (
   select 1 from schedule_slots s join enrollments e on e.id = s.enrollment_id where s.student_id <> e.student_id
 ), 'every block belongs to its enrollment''s student');
+
+-- ── Regular class timetable rules ──
+do $$ begin
+  insert into class_sessions (teacher_id, group_id, subject, day_of_week, starts_at, ends_at)
+  select cs.teacher_id, g.id, 'X', cs.day_of_week, cs.starts_at, cs.ends_at
+  from class_sessions cs join groups g on g.id <> cs.group_id limit 1;
+  raise exception 'FAIL: teacher double-booked';
+exception when exclusion_violation then
+  raise notice 'ok  a teacher cannot teach two classes at once';
+end $$;
 
 -- ── History is immutable ──
 do $$ begin

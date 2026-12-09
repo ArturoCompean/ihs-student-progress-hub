@@ -239,19 +239,26 @@ insert("public.students", students.map(({ _grade, ...s }) => s));
 insert("public.parents", parents);
 insert("public.parent_students", parentLinks);
 
-// teacher ↔ group: each teacher covers 3–4 groups; homeroom-ish spread
+// teacher ↔ group: each teacher covers up to 4 groups, 4 regular classes per group per week.
+// Neither a teacher nor a group is ever booked twice at the same time (matches the DB constraints).
 const teacherGroups: { teacher_id: string; group_id: string; regular_subject: string }[] = [];
 const classSessions: Record<string, unknown>[] = [];
+const busy = new Set<string>();
 teachers.forEach((t, ti) => {
   const gs = groups.filter((_, gi) => (gi + ti) % 2 === 0).slice(0, 4);
   gs.forEach((g, gi) => {
     teacherGroups.push({ teacher_id: t.id, group_id: g.id, regular_subject: t._subj });
-    // two weekly regular classes per group, spread across days/periods without teacher clashes
-    [0, 1].forEach((k) => {
-      const day = ((gi * 2 + k + ti) % 5) + 1;
-      const per = periods[(ti + gi + k * 3) % periods.length];
+    let placed = 0;
+    for (let k = 0; placed < 4 && k < 60; k++) {
+      const day = ((gi + k + ti) % 5) + 1;
+      const pi = (ti * 2 + gi * 3 + k * 5) % periods.length;
+      const tk = `t:${t.id}:${day}:${pi}`, gk = `g:${g.id}:${day}:${pi}`;
+      if (busy.has(tk) || busy.has(gk)) continue;
+      busy.add(tk); busy.add(gk);
+      const per = periods[pi];
       classSessions.push({ id: uuid(`cls:${t.id}:${g.id}:${k}`), teacher_id: t.id, group_id: g.id, subject: t._subj, day_of_week: day, starts_at: per[0], ends_at: per[1] });
-    });
+      placed++;
+    }
   });
 });
 insert("public.teacher_groups", teacherGroups);
