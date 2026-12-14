@@ -205,6 +205,7 @@ function RowItem({ row: r, reportId, students, courses, pending, run }: {
       <div className="flex flex-wrap items-center gap-1.5 text-sm tabular-nums">
         {r.last_pct !== null && progress !== null && <><span className="text-muted">{Math.round(r.last_pct)}%</span><ArrowRight className="h-3 w-3 text-muted" /></>}
         <b className="font-semibold">{progress === null ? "—" : `${progress}%`}</b>
+        {d.progress_computed === true && <span className="text-[10px] text-muted" title={t("validate.computedHint")}>({t("validate.computed")})</span>}
         {delta !== null && delta < 0 && <ArrowDownRight className="h-4 w-4 text-rose-600" aria-label="drop" />}
         {delta !== null && delta > 0 && <ArrowUpRight className="h-4 w-4 text-emerald-600" />}
         {(typeof d.grade_pct === "number" || d.grade_letter || typeof d.activities_missing === "number") && (

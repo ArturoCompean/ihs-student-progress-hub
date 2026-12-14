@@ -94,7 +94,7 @@ export function checkMapping(m: Mapping, headers: string[]): MappingProblem[] {
   for (const f of TARGET_FIELDS) if (m[f] && !headers.includes(m[f]!)) p.push("unknownColumn");
   if (!m.student_external_id && !m.student_email && !m.student_name && !(m.student_first_name && m.student_last_name)) p.push("needStudent");
   if (!m.course_code && !m.course_name) p.push("needCourse");
-  if (!VALUE_FIELDS.some((f) => m[f])) p.push("needValue");
+  if (!VALUE_FIELDS.some((f) => m[f]) && !(m.activities_completed && m.activities_total)) p.push("needValue");
   return [...new Set(p)];
 }
 
@@ -106,6 +106,8 @@ export type RowData = {
   course_code?: string;
   course_name?: string;
   progress_pct?: number;
+  /** True when progress was calculated from activity counts instead of read from a % column. */
+  progress_computed?: boolean;
   provider_expected_pct?: number;
   grade_pct?: number;
   grade_letter?: string;
@@ -188,6 +190,14 @@ export function applyMapping(rows: Record<string, unknown>[], m: Mapping): { dat
       const n = Number(v.replace(",", "."));
       if (Number.isInteger(n) && n >= 0) d[f] = n;
       else issues.push("count_invalid");
+    }
+    // No % column but activity counts: progress = completed ÷ (completed + missing), or ÷ total.
+    if (d.progress_pct === undefined && d.activities_completed !== undefined) {
+      const total = d.activities_missing !== undefined ? d.activities_completed + d.activities_missing : d.activities_total;
+      if (total && total > 0 && d.activities_completed <= total) {
+        d.progress_pct = Math.round((10000 * d.activities_completed) / total) / 100;
+        d.progress_computed = true;
+      }
     }
     const letter = str(r, "grade_letter");
     if (letter && !/^(ng|n\/?a|-+)$/i.test(letter)) d.grade_letter = letter.slice(0, 4);

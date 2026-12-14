@@ -450,7 +450,9 @@
       "createCourse": "o crear como curso nuevo",
       "enroll": "Inscribir en este curso",
       "grade": "Calif.",
-      "missingActs": "{count} actividades faltantes"
+      "missingActs": "{count} actividades faltantes",
+      "computed": "calculado",
+      "computedHint": "Calculado: actividades completadas ÷ (completadas + faltantes)"
     },
     "issues": {
       "student_unmatched": "Alumno no encontrado",

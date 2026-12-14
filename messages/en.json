@@ -450,7 +450,9 @@
       "createCourse": "or create as a new course",
       "enroll": "Enroll in this course",
       "grade": "Grade",
-      "missingActs": "{count} missing activities"
+      "missingActs": "{count} missing activities",
+      "computed": "calculated",
+      "computedHint": "Calculated: completed activities ÷ (completed + missing)"
     },
     "issues": {
       "student_unmatched": "Student not found",

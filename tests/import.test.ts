@@ -172,3 +172,17 @@ describe("real provider formats", () => {
     expect(matchRows(out, cat)[1].issues).toEqual(["no_values"]);
   });
 });
+
+describe("progress from activity counts", () => {
+  it("calculates completed ÷ (completed + missing) when there is no % column", () => {
+    const out = applyMapping([{ S: "A, B", C: "Geometry", D: "45", M: "15" }, { S: "A, B", C: "Biology", D: "0", M: "0" }],
+      { student_name: "S", course_name: "C", activities_completed: "D", activities_missing: "M" });
+    expect(out[0].data).toMatchObject({ progress_pct: 75, progress_computed: true });
+    expect(out[1].data.progress_pct).toBeUndefined();
+  });
+  it("uses completed ÷ total when only the total is given, and never overrides a real % column", () => {
+    expect(applyMapping([{ D: "30", T: "120" }], { student_name: "D", course_name: "D", activities_completed: "D", activities_total: "T" })[0].data.progress_pct).toBe(25);
+    expect(applyMapping([{ P: "60%", D: "1", M: "1" }], { student_name: "P", course_name: "P", progress_pct: "P", activities_completed: "D", activities_missing: "M" })[0].data)
+      .toMatchObject({ progress_pct: 60 });
+  });
+});
