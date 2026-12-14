@@ -75,7 +75,7 @@ await commit(page);
 // ── USPA (ExportForUpdate: grade only, course sections, orientation rows) ──
 await upload(page, "USPA", `${S}/Export.xlsx`);
 check(await page.locator('select[data-field="grade_pct"]').inputValue() === "Curr. Grd.", "USPA: current grade column guessed");
-check(await page.locator('select[data-field="progress_pct"]').inputValue() === "% Assign Complete", "USPA: % Assign Complete is the progress column");
+check(await page.locator('select[data-field="progress_pct"]').inputValue() === "", "USPA: % Assign Complete is not used; progress is calculated from Complete ÷ (Complete + Pending)");
 check(await page.locator('select[data-field="provider_expected_pct"]').inputValue() === "% Course Complete", "USPA: % Course Complete (time elapsed) is the expected pace, not progress");
 check(await page.locator('select[data-field="activities_pending"]').inputValue() === "Pending Assign", "USPA: pending assignments column guessed");
 await validate(page);
@@ -91,7 +91,7 @@ check(await stat(page, "Requieren atención") === 1, "USPA: linking the course l
 await page.locator('li[data-status="unmatched"] button:has-text("Ignorar fila")').first().click();
 await page.waitForFunction(() => document.querySelectorAll('li[data-status="unmatched"]').length === 0);
 await commit(page);
-check(Number(await page.locator('div:has(> dt:text-is("Avances guardados")) > dd').innerText()) > 0, "USPA: grade-only records saved");
+check(Number(await page.locator('div:has(> dt:text-is("Avances guardados")) > dd').innerText()) > 0, "USPA: records saved");
 
 // ── Same file again → warning; history + drops review ──
 await page.goto(`${base}/es/admin/imports`);

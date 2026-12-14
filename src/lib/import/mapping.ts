@@ -36,7 +36,7 @@ const SYNONYMS: Record<TargetField, string[]> = {
   student_last_name: ["last", "last name", "lastname", "surname", "family name", "apellido", "apellidos"],
   course_code: ["course code", "course id", "main course id", "section code", "codigo", "clave", "course number"],
   course_name: ["course", "course title", "course name", "class", "subject", "section", "curso", "materia"],
-  progress_pct: ["% complete", "percent complete", "pct of crs complete", "course completion", "course completion pct", "completion", "progress", "progress %", "course progress", "avance", "progreso", "% avance", "pct complete", "% assign complete"],
+  progress_pct: ["% complete", "percent complete", "pct of crs complete", "course completion", "course completion pct", "completion", "progress", "progress %", "course progress", "avance", "progreso", "% avance", "pct complete"],
   provider_expected_pct: ["pct of course duration consumed", "% course complete", "expected progress", "expected", "target progress", "avance esperado"],
   grade_pct: ["current grade", "course grade", "curr. grd.", "grade %", "grade", "score", "overall grade", "calificacion", "grade percent", "avg score"],
   grade_letter: ["letter grade", "course letter grade", "letter", "grade letter", "letra"],
@@ -52,6 +52,10 @@ const SYNONYMS: Record<TargetField, string[]> = {
   assignment_status: ["assignment status", "estado de la tarea"],
 };
 
+/**
+ * USPA's "% Assign Complete" is never used as progress (Arturo, 2026-12-14): progress is
+ * Complete Assign ÷ (Complete Assign + Pending Assign), calculated below.
+ */
 /** Fields only guessed from an exact header (a loose match would pick the wrong column). */
 const EXACT_ONLY = new Set<TargetField>(["assignment_title", "assignment_due", "assignment_status", "provider_expected_pct", "student_first_name", "student_last_name"]);
 
@@ -70,14 +74,14 @@ export function guessMapping(headers: string[]): Mapping {
   }
   // Headers containing "%" are progress unless taken.
   if (!out.progress_pct) {
-    const i = headers.findIndex((h, k) => !used.has(k) && h.includes("%") && /complet|progress|avance/i.test(h));
+    const i = headers.findIndex((h, k) => !used.has(k) && h.includes("%") && /complet|progress|avance/i.test(h) && !/assign/i.test(h));
     if (i >= 0) pick("progress_pct", i);
   }
   // Pass 2: header starts or ends with a synonym ("Course Title (v2)", "Overall Current Grade").
   for (const f of TARGET_FIELDS) {
     if (out[f] || EXACT_ONLY.has(f)) continue;
     const syn = SYNONYMS[f].map((s) => normText(s)).filter((s) => s.length >= 5);
-    const i = norm.findIndex((h, k) => !used.has(k) && !/\blevel\b|\bgrado escolar\b/.test(h) && syn.some((s) => h.startsWith(s + " ") || h.endsWith(" " + s)));
+    const i = norm.findIndex((h, k) => !used.has(k) && !/\blevel\b|\bgrado escolar\b/.test(h) && !(f === "progress_pct" && /\bassign\b/.test(h)) && syn.some((s) => h.startsWith(s + " ") || h.endsWith(" " + s)));
     if (i >= 0) pick(f, i);
   }
   // A name column plus first/last columns: keep the split ones.

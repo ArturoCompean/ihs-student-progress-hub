@@ -35,11 +35,11 @@
   "auth": {
     "title": "Inicia sesión",
     "subtitle": "Usa la cuenta que te asignó la coordinación IHS.",
-    "email": "Correo electrónico",
+    "email": "Correo o matrícula",
     "password": "Contraseña",
     "submit": "Entrar",
     "submitting": "Entrando…",
-    "invalid": "Correo o contraseña incorrectos.",
+    "invalid": "Usuario o contraseña incorrectos.",
     "inactive": "Tu cuenta está desactivada. Contacta a la coordinación IHS.",
     "tooMany": "Demasiados intentos. Espera un minuto e inténtalo de nuevo.",
     "demoAccounts": "Cuentas de demostración",
@@ -668,6 +668,28 @@
         "contacted_parents": "Padres contactados",
         "contacted_provider": "Proveedor contactado"
       }
+    }
+  },
+  "account": {
+    "title": "Cambiar contraseña",
+    "subtitle": "Elige una contraseña nueva para tu cuenta.",
+    "firstTitle": "Crea tu contraseña",
+    "firstSubtitle": "Hola, {name}. Entraste con una contraseña temporal; elige una nueva y personal para seguir.",
+    "current": {
+      "label": "Contraseña actual",
+      "temporary": "Contraseña temporal (la de tu hoja impresa)"
+    },
+    "next": "Contraseña nueva",
+    "confirm": "Repite la contraseña nueva",
+    "rule": "Al menos 8 caracteres, con letras y números.",
+    "submit": "Guardar y entrar",
+    "signOut": "Salir",
+    "errors": {
+      "current": "La contraseña actual no es correcta.",
+      "weak": "La contraseña nueva necesita al menos 8 caracteres, con letras y números.",
+      "mismatch": "Las dos contraseñas nuevas no coinciden.",
+      "same": "La contraseña nueva debe ser distinta de la temporal.",
+      "failed": "No se pudo guardar. Inténtalo de nuevo."
     }
   }
 }

@@ -35,11 +35,11 @@
   "auth": {
     "title": "Sign in",
     "subtitle": "Use the account provided by the IHS coordination team.",
-    "email": "Email",
+    "email": "Email or student ID",
     "password": "Password",
     "submit": "Sign in",
     "submitting": "Signing in…",
-    "invalid": "Incorrect email or password.",
+    "invalid": "Incorrect username or password.",
     "inactive": "Your account is inactive. Please contact the IHS coordination team.",
     "tooMany": "Too many attempts. Wait a minute and try again.",
     "demoAccounts": "Demo accounts",
@@ -668,6 +668,28 @@
         "contacted_parents": "Parents contacted",
         "contacted_provider": "Provider contacted"
       }
+    }
+  },
+  "account": {
+    "title": "Change password",
+    "subtitle": "Choose a new password for your account.",
+    "firstTitle": "Create your password",
+    "firstSubtitle": "Hi, {name}. You signed in with a temporary password; choose a new, personal one to continue.",
+    "current": {
+      "label": "Current password",
+      "temporary": "Temporary password (from your printed sheet)"
+    },
+    "next": "New password",
+    "confirm": "Repeat the new password",
+    "rule": "At least 8 characters, with letters and numbers.",
+    "submit": "Save and continue",
+    "signOut": "Sign out",
+    "errors": {
+      "current": "The current password is not correct.",
+      "weak": "The new password needs at least 8 characters, with letters and numbers.",
+      "mismatch": "The two new passwords do not match.",
+      "same": "The new password must be different from the temporary one.",
+      "failed": "It could not be saved. Please try again."
     }
   }
 }
