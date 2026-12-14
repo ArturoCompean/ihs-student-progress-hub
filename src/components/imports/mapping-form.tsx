@@ -3,21 +3,23 @@
 import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { Sparkles, BookmarkCheck } from "lucide-react";
-import { saveMappingAction, type ImportResult } from "@/app/actions/imports";
+import { changeSheetAction, saveMappingAction, type ImportResult } from "@/app/actions/imports";
 import type { Mapping, TargetField } from "@/lib/import/mapping";
 import { useRouter } from "@/i18n/navigation";
 import { inputCls } from "@/components/schedule/form-bits";
 import { ImportMessage } from "./bits";
 
-const GROUPS: { key: "student" | "course" | "values" | "assignments"; fields: TargetField[] }[] = [
+const GROUPS: { key: "student" | "course" | "values" | "activities" | "assignments"; fields: TargetField[] }[] = [
   { key: "student", fields: ["student_external_id", "student_email", "student_name", "student_first_name", "student_last_name"] },
-  { key: "course", fields: ["course_code", "course_name"] },
-  { key: "values", fields: ["progress_pct", "grade_pct", "grade_letter", "last_activity"] },
+  { key: "values", fields: ["progress_pct", "provider_expected_pct", "grade_pct", "grade_letter", "last_activity"] },
+  { key: "course", fields: ["course_code", "course_name", "course_start_date", "course_end_date"] },
+  { key: "activities", fields: ["activities_total", "activities_completed", "activities_missing"] },
   { key: "assignments", fields: ["assignment_title", "assignment_due", "assignment_status"] },
 ];
 
-export function MappingForm({ reportId, headers, preview, total, initial, fromTemplate, provider }: {
+export function MappingForm({ reportId, headers, preview, total, initial, fromTemplate, provider, sheet, sheets }: {
   reportId: string; headers: string[]; preview: Record<string, unknown>[]; total: number; initial: Mapping; fromTemplate: boolean; provider: string;
+  sheet: string | null; sheets: string[];
 }) {
   const t = useTranslations("imports.map");
   const router = useRouter();
@@ -43,9 +45,21 @@ export function MappingForm({ reportId, headers, preview, total, initial, fromTe
   return (
     <form onSubmit={submit}>
       <input type="hidden" name="reportId" value={reportId} />
-      <div className="flex items-center gap-2 border-b border-line bg-surface/60 px-5 py-2.5 text-xs text-muted">
-        {fromTemplate ? <BookmarkCheck className="h-4 w-4 text-brand-600" /> : <Sparkles className="h-4 w-4 text-gold-500" />}
-        {fromTemplate ? t("fromTemplate", { provider }) : t("guessed")}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface/60 px-5 py-2.5 text-xs text-muted">
+        <span className="flex items-center gap-2">
+          {fromTemplate ? <BookmarkCheck className="h-4 w-4 text-brand-600" /> : <Sparkles className="h-4 w-4 text-gold-500" />}
+          {fromTemplate ? t("fromTemplate", { provider }) : t("guessed")}
+        </span>
+        {sheets.length > 1 && (
+          <label className="ml-auto flex items-center gap-2">
+            {t("sheet")}
+            <select value={sheet ?? ""} disabled={pending} data-testid="sheet"
+              onChange={(e) => { const v = e.target.value; start(async () => { const r = await changeSheetAction(reportId, v); setResult(r.ok ? null : r); if (r.ok) router.refresh(); }); }}
+              className={`${inputCls} !mt-0 !w-auto !py-1 text-xs font-semibold`}>
+              {sheets.map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </label>
+        )}
       </div>
       <div className="grid gap-6 p-5 lg:grid-cols-2">
         {GROUPS.map((g) => (

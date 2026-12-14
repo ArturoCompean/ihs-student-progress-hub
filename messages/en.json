@@ -321,7 +321,7 @@
     },
     "new": {
       "title": "New import",
-      "subtitle": "Excel (.xlsx) or CSV, up to 10 MB.",
+      "subtitle": "Excel (.xlsx or .xls) or CSV, up to 10 MB.",
       "provider": "Provider",
       "reportDate": "Report date",
       "file": "File",
@@ -368,7 +368,8 @@
         "student": "Student",
         "course": "Course",
         "values": "Progress and grade",
-        "assignments": "Pending assignments (optional)"
+        "assignments": "Pending assignments (optional)",
+        "activities": "Activities (optional)"
       },
       "fields": {
         "student_external_id": "Student ID",
@@ -384,7 +385,13 @@
         "last_activity": "Last activity",
         "assignment_title": "Assignment or activity",
         "assignment_due": "Due date",
-        "assignment_status": "Assignment status"
+        "assignment_status": "Assignment status",
+        "provider_expected_pct": "Expected progress (provider)",
+        "activities_total": "Total activities",
+        "activities_completed": "Completed activities",
+        "activities_missing": "Missing activities",
+        "course_start_date": "Course start",
+        "course_end_date": "Course end"
       },
       "dateOrder": "Date format for values like 07/12/2026",
       "mdy": "Month/day/year (US)",
@@ -392,7 +399,8 @@
       "saveTemplate": "Save as the {provider} template for future reports",
       "submit": "Validate report",
       "pending": "Validating…",
-      "needs": "Required: a column that identifies the student, one for the course, and % complete or assignments."
+      "needs": "Required: a column that identifies the student, one for the course and at least one value (progress, grade, missing activities or assignments).",
+      "sheet": "Sheet"
     },
     "validate": {
       "title": "Step 3 · Review",
@@ -433,7 +441,16 @@
       "commitSkipped": "{count} rows that need attention will not be saved.",
       "commitDrops": "{count} progress drops will be flagged for your review and won't change the student's status until you accept them.",
       "commit": "Confirm and save",
-      "committing": "Saving…"
+      "committing": "Saving…",
+      "bulkHint": "The report has courses or enrollments that don't exist in the app yet. You can create them here.",
+      "createCourses": "Create {count, plural, one {# new course} other {# new courses}}",
+      "createCoursesConfirm": "Create {count} courses with the report's names? First check they aren't an existing course spelled differently.",
+      "enrollAll": "Enroll {count, plural, one {# student} other {# students}}",
+      "enrollAllConfirm": "Enroll {count} students in the courses the report lists? Report dates are used, or the school year's.",
+      "createCourse": "or create as a new course",
+      "enroll": "Enroll in this course",
+      "grade": "Grade",
+      "missingActs": "{count} missing activities"
     },
     "issues": {
       "student_unmatched": "Student not found",
@@ -446,12 +463,13 @@
       "progress_invalid": "Invalid progress",
       "progress_out_of_range": "Progress outside 0–100",
       "grade_invalid": "Invalid grade (skipped)",
-      "grade_out_of_range": "Grade outside 0–100 (skipped)",
+      "grade_out_of_range": "Grade outside 0–150 (skipped)",
       "date_invalid": "Invalid date (skipped)",
       "empty_row": "Empty row",
       "no_student_key": "No student data",
       "no_course_key": "No course data",
-      "no_values": "No progress or assignments"
+      "no_values": "No progress or assignments",
+      "count_invalid": "Invalid activity count (skipped)"
     },
     "done": {
       "title": "Import confirmed",
@@ -475,7 +493,7 @@
       "reject": "Reject (report error)"
     },
     "errors": {
-      "format": "The file isn't a valid Excel (.xlsx) or CSV. If it's .xls, open it in Excel and save it as .xlsx.",
+      "format": "The file isn't a valid Excel (.xlsx, .xls) or CSV.",
       "empty": "The file has no data.",
       "tooBig": "The file is larger than 10 MB.",
       "tooManyRows": "The file has more than 5,000 rows.",
@@ -489,7 +507,8 @@
       "nothingReady": "No rows are ready to save.",
       "invalid": "Check the form data.",
       "forbidden": "You don't have permission to make changes.",
-      "unknown": "Couldn't complete. Please try again."
+      "unknown": "Couldn't complete. Please try again.",
+      "timeout": "The file took too long to read. Open it in Excel and save it as .xlsx."
     },
     "saved": "Done."
   }

@@ -22,7 +22,7 @@ function localPath(p: string) {
 }
 
 /** Safe object path: provider/yyyy-mm-dd/<uuid>.<ext>. The original name is stored in the database only. */
-export function reportObjectPath(provider: string, reportDate: string, id: string, ext: "xlsx" | "csv") {
+export function reportObjectPath(provider: string, reportDate: string, id: string, ext: "xlsx" | "xls" | "csv") {
   return `${provider.toLowerCase()}/${reportDate}/${id}.${ext}`;
 }
 

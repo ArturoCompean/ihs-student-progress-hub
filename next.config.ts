@@ -4,7 +4,9 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["postgres"],
+  serverExternalPackages: ["postgres", "xlsx", "exceljs"],
+  // SheetJS is loaded at runtime inside a worker thread (legacy .xls), so it must ship with the server.
+  outputFileTracingIncludes: { "/**": ["./node_modules/xlsx/**/*"] },
   poweredByHeader: false,
   // Provider reports are uploaded through a server action (max 10 MB, checked again on the server).
   experimental: { serverActions: { bodySizeLimit: "11mb" } },

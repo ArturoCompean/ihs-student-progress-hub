@@ -321,7 +321,7 @@
     },
     "new": {
       "title": "Nueva importación",
-      "subtitle": "Excel (.xlsx) o CSV, máximo 10 MB.",
+      "subtitle": "Excel (.xlsx o .xls) o CSV, máximo 10 MB.",
       "provider": "Proveedor",
       "reportDate": "Fecha del reporte",
       "file": "Archivo",
@@ -368,7 +368,8 @@
         "student": "Alumno",
         "course": "Curso",
         "values": "Avance y calificación",
-        "assignments": "Tareas pendientes (opcional)"
+        "assignments": "Tareas pendientes (opcional)",
+        "activities": "Actividades (opcional)"
       },
       "fields": {
         "student_external_id": "ID del alumno o matrícula",
@@ -384,7 +385,13 @@
         "last_activity": "Última actividad",
         "assignment_title": "Tarea o actividad",
         "assignment_due": "Fecha límite",
-        "assignment_status": "Estado de la tarea"
+        "assignment_status": "Estado de la tarea",
+        "provider_expected_pct": "Avance esperado según el proveedor",
+        "activities_total": "Actividades totales",
+        "activities_completed": "Actividades completadas",
+        "activities_missing": "Actividades faltantes",
+        "course_start_date": "Inicio del curso",
+        "course_end_date": "Fin del curso"
       },
       "dateOrder": "Formato de fechas como 07/12/2026",
       "mdy": "Mes/día/año (EE. UU.)",
@@ -392,7 +399,8 @@
       "saveTemplate": "Guardar como plantilla de {provider} para los próximos reportes",
       "submit": "Validar reporte",
       "pending": "Validando…",
-      "needs": "Se necesita: una columna que identifique al alumno, una para el curso y el % de avance o las tareas."
+      "needs": "Se necesita: una columna que identifique al alumno, una para el curso y al menos un dato (avance, calificación, actividades faltantes o tareas).",
+      "sheet": "Hoja del archivo"
     },
     "validate": {
       "title": "Paso 3 · Revisión",
@@ -433,7 +441,16 @@
       "commitSkipped": "{count} filas que requieren atención no se guardarán.",
       "commitDrops": "{count} bajadas de avance quedarán marcadas para tu revisión y no cambian el estado del alumno hasta que las aceptes.",
       "commit": "Confirmar y guardar",
-      "committing": "Guardando…"
+      "committing": "Guardando…",
+      "bulkHint": "El reporte trae cursos o inscripciones que todavía no existen en la app. Puedes crearlos desde aquí.",
+      "createCourses": "Crear {count, plural, one {# curso nuevo} other {# cursos nuevos}}",
+      "createCoursesConfirm": "¿Crear {count} cursos con los nombres del reporte? Revisa antes que no sean un curso existente escrito distinto.",
+      "enrollAll": "Inscribir {count, plural, one {# alumno} other {# alumnos}}",
+      "enrollAllConfirm": "¿Inscribir a {count} alumnos en los cursos que indica el reporte? Se usan las fechas del reporte o las del ciclo escolar.",
+      "createCourse": "o crear como curso nuevo",
+      "enroll": "Inscribir en este curso",
+      "grade": "Calif.",
+      "missingActs": "{count} actividades faltantes"
     },
     "issues": {
       "student_unmatched": "Alumno no encontrado",
@@ -446,12 +463,13 @@
       "progress_invalid": "Avance no válido",
       "progress_out_of_range": "Avance fuera de 0–100",
       "grade_invalid": "Calificación no válida (se omite)",
-      "grade_out_of_range": "Calificación fuera de 0–100 (se omite)",
+      "grade_out_of_range": "Calificación fuera de 0–150 (se omite)",
       "date_invalid": "Fecha no válida (se omite)",
       "empty_row": "Fila vacía",
       "no_student_key": "Sin datos del alumno",
       "no_course_key": "Sin datos del curso",
-      "no_values": "Sin avance ni tareas"
+      "no_values": "Sin avance ni tareas",
+      "count_invalid": "Número de actividades no válido (se omite)"
     },
     "done": {
       "title": "Importación confirmada",
@@ -475,7 +493,7 @@
       "reject": "Rechazar (error del reporte)"
     },
     "errors": {
-      "format": "El archivo no es un Excel (.xlsx) o CSV válido. Si es .xls, ábrelo en Excel y guárdalo como .xlsx.",
+      "format": "El archivo no es un Excel (.xlsx, .xls) o CSV válido.",
       "empty": "El archivo no tiene datos.",
       "tooBig": "El archivo pasa de 10 MB.",
       "tooManyRows": "El archivo tiene más de 5,000 filas.",
@@ -489,7 +507,8 @@
       "nothingReady": "No hay filas listas para guardar.",
       "invalid": "Revisa los datos del formulario.",
       "forbidden": "No tienes permiso para hacer cambios.",
-      "unknown": "No se pudo completar. Inténtalo de nuevo."
+      "unknown": "No se pudo completar. Inténtalo de nuevo.",
+      "timeout": "El archivo tardó demasiado en leerse. Ábrelo en Excel y guárdalo como .xlsx."
     },
     "saved": "Listo."
   }

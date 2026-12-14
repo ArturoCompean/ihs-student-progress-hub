@@ -1,5 +1,5 @@
 /** Column mapping: which report column feeds which app field. Pure and unit-tested. */
-import { INVALID, looksFractional, normText, parseAssignmentStatus, parseDate, parsePercent, splitName } from "./normalize";
+import { INVALID, looksFractional, normText, parseAssignmentStatus, parseDate, parsePercent, splitName, splitNameAndId } from "./normalize";
 
 export const TARGET_FIELDS = [
   "student_external_id",
@@ -10,9 +10,15 @@ export const TARGET_FIELDS = [
   "course_code",
   "course_name",
   "progress_pct",
+  "provider_expected_pct",
   "grade_pct",
   "grade_letter",
   "last_activity",
+  "activities_total",
+  "activities_completed",
+  "activities_missing",
+  "course_start_date",
+  "course_end_date",
   "assignment_title",
   "assignment_due",
   "assignment_status",
@@ -22,21 +28,30 @@ export type Mapping = Partial<Record<TargetField, string>> & { date_order?: "mdy
 
 /** Header synonyms seen in Keystone, Nelson DLX and USPA exports (English and Spanish). Normalised with normText. */
 const SYNONYMS: Record<TargetField, string[]> = {
-  student_external_id: ["student id", "studentid", "student number", "sis id", "external id", "learner id", "id alumno", "matricula", "student code", "user id"],
-  student_email: ["email", "e mail", "student email", "email address", "username", "login", "correo"],
-  student_name: ["student name", "student", "name", "full name", "learner", "learner name", "alumno", "nombre completo", "student last first"],
+  student_external_id: ["student id", "studentid", "student identity id", "student number", "sis id", "external id", "learner id", "id alumno", "matricula", "student code", "user id", "username"],
+  student_email: ["email", "e mail", "student email", "email address", "login", "correo"],
+  student_name: ["student name", "student", "name", "full name", "learner", "learner name", "alumno", "nombre completo", "student last first", "student details"],
   student_first_name: ["first", "first name", "firstname", "given name", "nombre"],
   student_last_name: ["last", "last name", "lastname", "surname", "family name", "apellido", "apellidos"],
-  course_code: ["course code", "course id", "code", "section code", "codigo", "clave", "course number"],
-  course_name: ["course", "course title", "course name", "class", "subject", "curso", "materia", "enrollment"],
-  progress_pct: ["% complete", "percent complete", "complete", "progress", "progress %", "completion", "course progress", "avance", "progreso", "% avance", "pct complete"],
-  grade_pct: ["current grade", "grade %", "grade", "score", "overall grade", "calificacion", "grade percent", "avg score"],
-  grade_letter: ["letter grade", "letter", "grade letter", "letra"],
-  last_activity: ["last activity", "last login", "last accessed", "last access", "ultima actividad", "last active"],
-  assignment_title: ["assignment", "missing assignment", "assignment title", "activity", "task", "tarea", "actividad", "lesson"],
+  course_code: ["course code", "course id", "main course id", "section code", "codigo", "clave", "course number"],
+  course_name: ["course", "course title", "course name", "class", "subject", "section", "curso", "materia"],
+  progress_pct: ["% complete", "percent complete", "pct of crs complete", "course completion", "course completion pct", "completion", "progress", "progress %", "course progress", "avance", "progreso", "% avance", "pct complete"],
+  provider_expected_pct: ["pct of course duration consumed", "expected progress", "expected", "target progress", "avance esperado"],
+  grade_pct: ["current grade", "course grade", "curr. grd.", "grade %", "grade", "score", "overall grade", "calificacion", "grade percent", "avg score"],
+  grade_letter: ["letter grade", "course letter grade", "letter", "grade letter", "letra"],
+  last_activity: ["last activity", "most recent assignment in course", "last login", "last accessed", "last access", "ultima actividad", "last active"],
+  activities_total: ["total activities", "total assignments", "actividades totales"],
+  activities_completed: ["completed activities", "completed assignments", "submitted", "actividades completadas"],
+  activities_missing: ["missing activities", "missing assignments", "not submitted", "actividades faltantes", "faltantes"],
+  course_start_date: ["course start date", "start date", "student course start date", "fecha de inicio"],
+  course_end_date: ["course end date", "end date", "fecha de fin", "fecha fin"],
+  assignment_title: ["assignment", "missing assignment", "assignment title", "tarea", "actividad"],
   assignment_due: ["due", "due date", "fecha limite", "fecha de entrega", "deadline"],
-  assignment_status: ["assignment status", "status", "estado", "estatus"],
+  assignment_status: ["assignment status", "estado de la tarea"],
 };
+
+/** Fields only guessed from an exact header (a loose match would pick the wrong column). */
+const EXACT_ONLY = new Set<TargetField>(["assignment_title", "assignment_due", "assignment_status", "provider_expected_pct", "student_first_name", "student_last_name"]);
 
 /** Best guess for each target field, never using one column twice. Exact synonym beats "contains". */
 export function guessMapping(headers: string[]): Mapping {
@@ -56,11 +71,11 @@ export function guessMapping(headers: string[]): Mapping {
     const i = headers.findIndex((h, k) => !used.has(k) && h.includes("%") && /complet|progress|avance/i.test(h));
     if (i >= 0) pick("progress_pct", i);
   }
-  // Pass 2: header contains a synonym.
+  // Pass 2: header starts or ends with a synonym ("Course Title (v2)", "Overall Current Grade").
   for (const f of TARGET_FIELDS) {
-    if (out[f]) continue;
-    const syn = SYNONYMS[f].map((s) => normText(s)).filter((s) => s.length >= 4);
-    const i = norm.findIndex((h, k) => !used.has(k) && syn.some((s) => h.includes(s)));
+    if (out[f] || EXACT_ONLY.has(f)) continue;
+    const syn = SYNONYMS[f].map((s) => normText(s)).filter((s) => s.length >= 5);
+    const i = norm.findIndex((h, k) => !used.has(k) && !/\blevel\b|\bgrado escolar\b/.test(h) && syn.some((s) => h.startsWith(s + " ") || h.endsWith(" " + s)));
     if (i >= 0) pick(f, i);
   }
   // A name column plus first/last columns: keep the split ones.
@@ -70,13 +85,16 @@ export function guessMapping(headers: string[]): Mapping {
 
 export type MappingProblem = "needStudent" | "needCourse" | "needValue" | "unknownColumn";
 
-/** A mapping is usable when it identifies the student, the course, and carries progress or assignments. */
+/** Value columns: at least one is needed (USPA only sends grades, DLX sends missing activities). */
+export const VALUE_FIELDS: TargetField[] = ["progress_pct", "grade_pct", "grade_letter", "activities_missing", "assignment_title"];
+
+/** A mapping is usable when it identifies the student, the course, and carries at least one value. */
 export function checkMapping(m: Mapping, headers: string[]): MappingProblem[] {
   const p: MappingProblem[] = [];
   for (const f of TARGET_FIELDS) if (m[f] && !headers.includes(m[f]!)) p.push("unknownColumn");
   if (!m.student_external_id && !m.student_email && !m.student_name && !(m.student_first_name && m.student_last_name)) p.push("needStudent");
   if (!m.course_code && !m.course_name) p.push("needCourse");
-  if (!m.progress_pct && !m.assignment_title) p.push("needValue");
+  if (!VALUE_FIELDS.some((f) => m[f])) p.push("needValue");
   return [...new Set(p)];
 }
 
@@ -88,9 +106,15 @@ export type RowData = {
   course_code?: string;
   course_name?: string;
   progress_pct?: number;
+  provider_expected_pct?: number;
   grade_pct?: number;
   grade_letter?: string;
   last_activity?: string;
+  activities_total?: number;
+  activities_completed?: number;
+  activities_missing?: number;
+  course_start_date?: string;
+  course_end_date?: string;
   assignment_title?: string;
   assignment_due?: string;
   assignment_status?: string;
@@ -98,12 +122,13 @@ export type RowData = {
 
 export type RowIssue =
   | "progress_invalid" | "progress_out_of_range" | "grade_invalid" | "grade_out_of_range"
-  | "date_invalid" | "empty_row" | "no_student_key" | "no_course_key";
+  | "date_invalid" | "count_invalid" | "empty_row" | "no_student_key" | "no_course_key";
 
 export function applyMapping(rows: Record<string, unknown>[], m: Mapping): { data: RowData; issues: RowIssue[] }[] {
   const order = m.date_order ?? "mdy";
   const fracProgress = m.progress_pct ? looksFractional(rows.map((r) => r[m.progress_pct!])) : false;
   const fracGrade = m.grade_pct ? looksFractional(rows.map((r) => r[m.grade_pct!])) : false;
+  const fracExpected = m.provider_expected_pct ? looksFractional(rows.map((r) => r[m.provider_expected_pct!])) : false;
   const str = (r: Record<string, unknown>, f: TargetField) => {
     const col = m[f];
     if (!col) return undefined;
@@ -123,8 +148,10 @@ export function applyMapping(rows: Record<string, unknown>[], m: Mapping): { dat
     const full = str(r, "student_name");
     const first = str(r, "student_first_name"), last = str(r, "student_last_name");
     if (full) {
-      const sp = splitName(full);
+      const { name, id } = splitNameAndId(full);
+      const sp = splitName(name);
       d.student_name = `${sp.first} ${sp.last}`.trim();
+      if (id && !d.student_external_id && !/@/.test(id)) d.student_external_id = id;
     } else if (first || last) {
       d.student_name = `${first ?? ""} ${last ?? ""}`.trim();
     }
@@ -137,8 +164,8 @@ export function applyMapping(rows: Record<string, unknown>[], m: Mapping): { dat
       const p = parsePercent(r[m.progress_pct], fracProgress);
       if (p === null) { /* blank-like value: no progress in this row */ }
       else if (Number.isNaN(p)) issues.push("progress_invalid");
-      else if (p < 0 || p > 100) issues.push("progress_out_of_range");
-      else d.progress_pct = p;
+      else if (p < 0 || p > 100.5) issues.push("progress_out_of_range");
+      else d.progress_pct = Math.min(100, p); // 100.01 is a provider rounding artefact
     }
     if (m.grade_pct && String(r[m.grade_pct] ?? "").trim() !== "") {
       const raw = r[m.grade_pct];
@@ -148,12 +175,23 @@ export function applyMapping(rows: Record<string, unknown>[], m: Mapping): { dat
         // Some providers put the letter in the grade column.
         if (/^[A-F][+-]?$/i.test(String(raw).trim()) && !m.grade_letter) d.grade_letter = String(raw).trim().toUpperCase();
         else issues.push("grade_invalid");
-      } else if (g < 0 || g > 100) issues.push("grade_out_of_range");
+      } else if (g < 0 || g > 150) issues.push("grade_out_of_range"); // extra credit can exceed 100
       else d.grade_pct = g;
     }
+    if (m.provider_expected_pct) {
+      const x = parsePercent(r[m.provider_expected_pct], fracExpected);
+      if (x !== null && !Number.isNaN(x) && x >= 0 && x <= 100) d.provider_expected_pct = x;
+    }
+    for (const f of ["activities_total", "activities_completed", "activities_missing"] as const) {
+      const v = str(r, f);
+      if (v === undefined) continue;
+      const n = Number(v.replace(",", "."));
+      if (Number.isInteger(n) && n >= 0) d[f] = n;
+      else issues.push("count_invalid");
+    }
     const letter = str(r, "grade_letter");
-    if (letter) d.grade_letter = letter.slice(0, 4);
-    for (const [f, key] of [["last_activity", "last_activity"], ["assignment_due", "assignment_due"]] as const) {
+    if (letter && !/^(ng|n\/?a|-+)$/i.test(letter)) d.grade_letter = letter.slice(0, 4);
+    for (const [f, key] of [["last_activity", "last_activity"], ["assignment_due", "assignment_due"], ["course_start_date", "course_start_date"], ["course_end_date", "course_end_date"]] as const) {
       const col = m[f];
       if (!col) continue;
       const v = parseDate(r[col], order);

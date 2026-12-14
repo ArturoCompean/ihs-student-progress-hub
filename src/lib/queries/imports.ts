@@ -46,18 +46,18 @@ export async function getImportsHome(userId: string, locale: "es" | "en") {
 
 export type ReportRow = {
   id: string; row_number: number; raw: Record<string, unknown>; data: Record<string, unknown> & { _suggest?: { student_id?: string; course_id?: string } };
-  match_status: "matched" | "unmatched" | "ambiguous" | "ignored"; issues: string[];
+  match_status: "matched" | "unmatched" | "ambiguous" | "ignored"; issues: string[]; ignored_reason: string | null;
   student: string | null; student_id: string | null; course: string | null; course_id: string | null; course_color: string | null; enrollment_id: string | null;
   last_pct: number | null;
 };
 
 export async function getImportDetail(userId: string, id: string, locale: "es" | "en") {
   return withUser(userId, async (tx) => {
-    const [report] = await tx<(ReportListItem & { provider_id: string; headers: string[]; column_mapping: Mapping | null; sheet_name: string | null;
+    const [report] = await tx<(ReportListItem & { provider_id: string; headers: string[]; column_mapping: Mapping | null; sheet_name: string | null; sheet_names: string[];
       file_size: number | null; committed_by: string | null })[]>`
       select r.id, r.provider_id, p.name as provider, p.code as provider_code, p.color, r.report_date::text, r.original_filename,
              r.status::text as status, r.row_count, r.matched_count, r.unmatched_count, r.uploaded_at::text, r.committed_at::text,
-             r.summary, r.headers, r.column_mapping, r.sheet_name, r.file_size,
+             r.summary, r.headers, r.column_mapping, r.sheet_name, r.sheet_names, r.file_size,
              u.full_name as uploaded_by,
              c.full_name as committed_by
       from provider_reports r join providers p on p.id = r.provider_id
@@ -66,7 +66,7 @@ export async function getImportDetail(userId: string, id: string, locale: "es" |
     if (!report) return null;
     const col = locale === "en" ? "name_en" : "name_es";
     const rows = await tx<ReportRow[]>`
-      select rr.id, rr.row_number, rr.raw, rr.data, rr.match_status::text as match_status, rr.issues,
+      select rr.id, rr.row_number, rr.raw, rr.data, rr.match_status::text as match_status, rr.issues, rr.ignored_reason,
              s.first_name || ' ' || s.last_name as student, rr.student_id, c.${tx(col)} as course, rr.course_id, c.color as course_color, rr.enrollment_id,
              (select q.progress_pct from progress_records q where q.enrollment_id = rr.enrollment_id and q.review_status in ('none','accepted')
                 and (q.report_id is distinct from rr.report_id) and q.report_date <= ${report.report_date}::date

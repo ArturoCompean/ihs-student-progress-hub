@@ -49,6 +49,18 @@ export function courseKey(d: RowData): string | null {
   return null;
 }
 
+/**
+ * Course name without provider decorations: leading code ("SCI403BD Physics"), version ("(v2)") and
+ * semester letter ("Algebra I A", "English 9A" stays as is when the letter is glued to a number).
+ */
+export function courseCore(v: string): string {
+  return normText(
+    v.replace(/\(v\d+\)/gi, " ")
+      .replace(/^[A-Z]{2,5}\d{2,4}[A-Z0-9]*\s+/, "")
+      .replace(/\s+[AB]\s*$/i, " "),
+  );
+}
+
 export function matchRows(rows: { data: RowData; issues: RowIssue[] }[], cat: Catalog, ignored: Set<number> = new Set()): MatchedRow[] {
   const byCode = new Map(cat.students.map((s) => [normText(s.student_code), s.id]));
   const byEmail = new Map(cat.students.filter((s) => s.email).map((s) => [s.email!.toLowerCase(), s.id]));
@@ -59,7 +71,11 @@ export function matchRows(rows: { data: RowData; issues: RowIssue[] }[], cat: Ca
   }
   const courseByCode = new Map(cat.courses.filter((c) => c.provider_course_code).map((c) => [normText(c.provider_course_code!), c.id]));
   const courseByName = new Map<string, string>();
-  for (const c of cat.courses) { courseByName.set(normText(c.name_en), c.id); courseByName.set(normText(c.name_es), c.id); }
+  const courseByCore = new Map<string, string>();
+  for (const c of cat.courses) {
+    courseByName.set(normText(c.name_en), c.id); courseByName.set(normText(c.name_es), c.id);
+    courseByCore.set(courseCore(c.name_en), c.id); courseByCore.set(courseCore(c.name_es), c.id);
+  }
   const enr = new Map(cat.enrollments.map((e) => [`${e.student_id}|${e.course_id}`, e]));
 
   const out: MatchedRow[] = rows.map(({ data: d, issues }) => {
@@ -88,7 +104,7 @@ export function matchRows(rows: { data: RowData; issues: RowIssue[] }[], cat: Ca
     const ck = courseKey(d);
     let cid = ck ? cat.courseIdentities.get(ck) : undefined;
     if (!cid && d.course_code) cid = courseByCode.get(normText(d.course_code));
-    if (!cid && d.course_name) cid = courseByName.get(normText(d.course_name));
+    if (!cid && d.course_name) cid = courseByName.get(normText(d.course_name)) ?? courseByCore.get(courseCore(d.course_name));
     if (cid) r.course_id = cid;
     else if (ck) {
       r.issues.push("course_unmatched");
@@ -106,7 +122,8 @@ export function matchRows(rows: { data: RowData; issues: RowIssue[] }[], cat: Ca
         if (d.progress_pct !== undefined && e.last_pct !== null && d.progress_pct < e.last_pct) r.issues.push("progress_drop");
       }
     }
-    if (d.progress_pct === undefined && !d.assignment_title && !r.issues.some((i) => BLOCKING.has(i))) r.issues.push("no_values");
+    // A row with nothing to save (e.g. an orientation course without grade) is skipped, whatever else is wrong.
+    if (!hasValues(d)) return { student_id: r.student_id, course_id: r.course_id, enrollment_id: r.enrollment_id, issues: ["no_values"] };
     return r;
   });
 
@@ -142,3 +159,8 @@ export function missingEnrollments(matched: MatchedRow[], cat: Catalog, ignored:
 }
 
 export const isBlocked = (issues: string[]) => issues.some((i) => BLOCKING.has(i as MatchIssue));
+
+/** True when the row carries something worth saving. Rows without values are skipped, never invented. */
+export const hasValues = (d: RowData) =>
+  d.progress_pct !== undefined || d.grade_pct !== undefined || d.grade_letter !== undefined ||
+  d.activities_missing !== undefined || d.assignment_title !== undefined;

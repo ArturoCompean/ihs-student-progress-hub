@@ -39,7 +39,7 @@ export function parsePercent(v: unknown, fractional = false): number | null {
   if (v === null || v === undefined) return null;
   if (typeof v === "number") return Number.isFinite(v) ? round2(fractional ? v * 100 : v) : null;
   let s = String(v).trim();
-  if (!s || /^(-|—|n\/?a|null|none)$/i.test(s)) return null;
+  if (!s || /^(-+|—|n\/?a|null|none|ng|-%)$/i.test(s)) return null;
   const hadPct = s.endsWith("%");
   s = s.replace("%", "").replace(/\s/g, "");
   if (/^\d+,\d+$/.test(s)) s = s.replace(",", ".");
@@ -79,10 +79,10 @@ export function parseDate(v: unknown, order: "mdy" | "dmy" = "mdy"): string | nu
     return INVALID;
   }
   const s = String(v).trim();
-  if (!s || /^(-|—|n\/?a|never|nunca)$/i.test(s)) return null;
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (!s || /^(-+|—|n\/?a|never|nunca)$/i.test(s)) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);  // ISO, also "2026-12-07 03:59:31.740 -0500"
   if (m) return ymd(+m[1], +m[2], +m[3]);
-  m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})$/);
+  m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?\s*(?:[AP]M)?)?$/i); // "9/18/2026 12:00:00 AM"
   if (m) {
     let a = +m[1], b = +m[2];
     const y = +m[3] < 100 ? 2000 + +m[3] : +m[3];
@@ -131,4 +131,14 @@ export function parseAssignmentStatus(v: unknown): "pending" | "in_progress" | "
   if (/(graded|scored|calificad)/.test(s)) return "graded";
   if (/(complete|done|terminad|finalizad)/.test(s)) return "done";
   return null;
+}
+
+/**
+ * Provider name cells often carry an ID and extras: "Camhi, Paolo (pcamhi0517)", "Doe, Jane (8719336), Grade 10".
+ * Returns the clean name and the ID in parentheses, if any.
+ */
+export function splitNameAndId(v: string): { name: string; id?: string } {
+  const m = v.trim().match(/^(.*?)\s*\(([^()]{2,40})\)\s*(?:,\s*(?:grade|grado)\s*\d+)?\s*$/i);
+  if (!m) return { name: v.trim().replace(/,\s*(?:grade|grado)\s*\d+\s*$/i, "") };
+  return { name: m[1].trim(), id: m[2].trim() };
 }

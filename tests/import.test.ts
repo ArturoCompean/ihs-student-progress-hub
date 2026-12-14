@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { looksFractional, nameKey, parseAssignmentStatus, parseDate, parsePercent, similarity, splitName } from "@/lib/import/normalize";
 import { applyMapping, checkMapping, guessMapping } from "@/lib/import/mapping";
-import { matchRows, missingEnrollments, type Catalog } from "@/lib/import/match";
+import { courseCore, matchRows, missingEnrollments, type Catalog } from "@/lib/import/match";
 
 describe("normalize", () => {
   it("parses percents in every provider format", () => {
@@ -132,5 +132,43 @@ describe("matching", () => {
       row({ student_email: "ana@x.mx", course_code: "KEY-101", progress_pct: 20, assignment_title: "Lab 2" }),
     ], cat);
     expect(m.flatMap((r) => r.issues)).toEqual([]);
+  });
+});
+
+describe("real provider formats", () => {
+  it("strips provider decorations from course names", () => {
+    expect(courseCore("SCI403BD Physics")).toBe("physics");
+    expect(courseCore("Pre-Calculus A (v3)")).toBe(courseCore("Pre-Calculus"));
+    expect(courseCore("Algebra I A")).toBe("algebra i");
+  });
+  it("reads names with IDs in parentheses (DLX, Keystone summaries)", () => {
+    const out = applyMapping([{ N: "Camhi Arroyave, Paolo (pcamhi0517)", C: "Biology", P: 40.9 }, { N: "Doe, Jane (8719336), Grade 10", C: "Biology", P: 1 }],
+      { student_name: "N", course_name: "C", progress_pct: "P" });
+    expect(out[0].data).toMatchObject({ student_name: "Paolo Camhi Arroyave", student_external_id: "pcamhi0517" });
+    expect(out[1].data).toMatchObject({ student_name: "Jane Doe", student_external_id: "8719336" });
+  });
+  it("guesses Keystone (Stride), DLX and USPA real headers", () => {
+    expect(guessMapping(["STUDENT_IDENTITY_ID", "STUDENT_NAME", "GRADE_LEVEL", "MAIN_COURSE_ID", "COURSE_NAME", "COURSE_GRADE", "COURSE_LETTER_GRADE", "PCT_OF_CRS_COMPLETE",
+      "PCT_OF_COURSE_DURATION_CONSUMED", "MOST_RECENT_ASSIGNMENT_IN_COURSE", "MOST_RECENT_ASSIGNMENT_IN_ANY_COURSE", "COURSE_START_DATE"])).toEqual({
+      student_external_id: "STUDENT_IDENTITY_ID", student_name: "STUDENT_NAME", course_code: "MAIN_COURSE_ID", course_name: "COURSE_NAME", grade_pct: "COURSE_GRADE",
+      grade_letter: "COURSE_LETTER_GRADE", progress_pct: "PCT_OF_CRS_COMPLETE", provider_expected_pct: "PCT_OF_COURSE_DURATION_CONSUMED",
+      last_activity: "MOST_RECENT_ASSIGNMENT_IN_COURSE", course_start_date: "COURSE_START_DATE",
+    });
+    expect(guessMapping(["S.No", "Student Name", "Course", "Total Activities", "Completed Activities", "Missing Activities", "Current Grade", "Final Grade", "Course completion %"])).toEqual({
+      student_name: "Student Name", course_name: "Course", activities_total: "Total Activities", activities_completed: "Completed Activities",
+      activities_missing: "Missing Activities", grade_pct: "Current Grade", progress_pct: "Course completion %",
+    });
+    const uspa = guessMapping(["Id", "Grade Level", "Student", "Section", "Curr. Grd.", "Faculty", "Start Date", "End Date", "Status", "Course Grd.", "Final Grade"]);
+    expect(uspa).toEqual({ student_name: "Student", course_name: "Section", grade_pct: "Curr. Grd.", course_start_date: "Start Date", course_end_date: "End Date" });
+    expect(checkMapping(uspa, ["Student", "Section", "Curr. Grd.", "Start Date", "End Date"])).toEqual([]);
+  });
+  it("keeps grade-only rows, skips rows without any value, and treats -- / NG as empty", () => {
+    const out = applyMapping([{ S: "A, B", C: "Geometry A", G: "96.670000", E: "2/2/2027 12:00:00 AM" }, { S: "A, B", C: "USPA_101", G: "", E: "" }, { S: "A, B", C: "X", G: "--", E: "" }],
+      { student_name: "S", course_name: "C", grade_pct: "G", course_end_date: "E" });
+    expect(out[0].data).toMatchObject({ grade_pct: 96.67, course_end_date: "2027-02-02" });
+    expect(out[0].issues).toEqual([]);
+    expect(out[2].issues).toEqual([]);
+    const cat: Catalog = { students: [{ id: "s", student_code: "1", email: null, first_name: "B", last_name: "A" }], courses: [], enrollments: [], studentIdentities: new Map(), courseIdentities: new Map() };
+    expect(matchRows(out, cat)[1].issues).toEqual(["no_values"]);
   });
 });

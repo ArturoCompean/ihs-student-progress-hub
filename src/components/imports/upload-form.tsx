@@ -66,10 +66,10 @@ export function UploadForm({ providers, today }: { providers: Provider[]; today:
             {file ? <FileSpreadsheet className="h-6 w-6 shrink-0 text-emerald-600" /> : <UploadCloud className="h-6 w-6 shrink-0 text-muted" />}
             <span className="min-w-0">
               <span className="block truncate font-semibold">{file ? file.name : t("drop")}</span>
-              <span className="block text-xs text-muted">{file ? `${(file.size / 1024).toFixed(0)} KB` : ".xlsx · .csv · 10 MB"}</span>
+              <span className="block text-xs text-muted">{file ? `${(file.size / 1024).toFixed(0)} KB` : ".xlsx · .xls · .csv · 10 MB"}</span>
             </span>
           </button>
-          <input ref={input} type="file" name="file" accept=".xlsx,.csv" className="sr-only" data-testid="report-file"
+          <input ref={input} type="file" name="file" accept=".xlsx,.xls,.csv" className="sr-only" data-testid="report-file"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
         </div>
       </div>

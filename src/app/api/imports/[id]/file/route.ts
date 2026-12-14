@@ -16,10 +16,10 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ id:
   if (!info) return new NextResponse("Not found", { status: 404 });
   const data = await getReportFile(info.file_path);
   if (!data) return new NextResponse("File not available", { status: 404 });
-  const csv = info.file_path.endsWith(".csv");
+  const ext = info.file_path.split(".").pop();
   return new NextResponse(Buffer.from(data), {
     headers: {
-      "Content-Type": csv ? "text/csv; charset=utf-8" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Type": ext === "csv" ? "text/csv; charset=utf-8" : ext === "xls" ? "application/vnd.ms-excel" : "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename*=UTF-8''${encodeURIComponent(info.original_filename)}`,
       "Cache-Control": "private, no-store",
     },

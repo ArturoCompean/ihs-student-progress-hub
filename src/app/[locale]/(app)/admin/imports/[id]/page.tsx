@@ -44,7 +44,7 @@ export default async function ImportDetail({ params }: { params: Promise<{ local
         <Card>
           <CardHeader title={t("map.title")} subtitle={t("map.subtitle")} />
           <MappingForm reportId={report.id} headers={report.headers} preview={rows.slice(0, 6).map((r) => r.raw)} total={rows.length}
-            initial={initial} fromTemplate={fromTemplate} provider={report.provider} />
+            initial={initial} fromTemplate={fromTemplate} provider={report.provider} sheet={report.sheet_name} sheets={report.sheet_names} />
         </Card>
       )}
 

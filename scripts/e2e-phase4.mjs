@@ -22,7 +22,7 @@ const stat = async (page, label) => Number(await page.locator(`div:has(> p:text-
 async function upload(page, provider, file) {
   await page.goto(`${base}/es/admin/imports`);
   await page.locator("label", { hasText: provider }).first().click();
-  await page.fill('input[name="reportDate"]', "2026-12-09");
+  await page.fill('input[name="reportDate"]', "2026-12-14");
   await page.setInputFiles('[data-testid="report-file"]', file);
   await Promise.all([page.waitForURL(/\/admin\/imports\/[0-9a-f-]{36}$/), page.click('button:has-text("Subir y continuar")')]);
   await page.waitForSelector('button:has-text("Validar reporte")');
@@ -41,15 +41,18 @@ await page.goto(`${base}/es/admin/imports`);
 check(await page.locator("h1", { hasText: "Importar reportes" }).isVisible(), "admin opens the imports page");
 await page.screenshot({ path: `${out}/30-imports-home.png`, fullPage: true });
 
-// ── Keystone (.xlsx with title row) ──
-await upload(page, "Keystone", `${S}/keystone_progress_2026-12-09.xlsx`);
-check(await page.locator('select[data-field="student_external_id"]').inputValue() === "Student ID", "Keystone: student ID column guessed");
-check(await page.locator('select[data-field="progress_pct"]').inputValue() === "% Complete", "Keystone: % complete column guessed");
+// ── Keystone (Stride workbook: six sheets, progress in "Active Courses & Progress") ──
+const KEY = `${S}/Progress_Centro Escolar Demo_2026-12-14.xlsx`;
+await upload(page, "Keystone", KEY);
+check(await page.locator('[data-testid="sheet"]').inputValue() === "Active Courses & Progress", "Keystone: the progress sheet is picked among six");
+check(await page.locator('select[data-field="student_external_id"]').inputValue() === "STUDENT_IDENTITY_ID", "Keystone: student ID column guessed");
+check(await page.locator('select[data-field="progress_pct"]').inputValue() === "PCT_OF_CRS_COMPLETE", "Keystone: % complete column guessed");
+check(await page.locator('select[data-field="provider_expected_pct"]').inputValue() === "PCT_OF_COURSE_DURATION_CONSUMED", "Keystone: provider pace column guessed");
 await page.screenshot({ path: `${out}/31-import-mapping.png`, fullPage: true });
 await validate(page);
 check(await stat(page, "Requieren atención") === 1, "Keystone: the unknown student needs attention");
 check(await stat(page, "Bajadas de avance") >= 1, "Keystone: the progress drop is detected");
-check(await page.locator("text=Alumno no encontrado").count() >= 1, "Keystone: unknown student explained");
+check(await stat(page, "Ignoradas") >= 1, "Keystone: extension rows without grade are skipped");
 await page.screenshot({ path: `${out}/32-import-review.png`, fullPage: true });
 await page.locator('li[data-status="unmatched"] button:has-text("Ignorar fila")').first().click();
 await page.waitForFunction(() => document.querySelectorAll('li[data-status="unmatched"]').length === 0);
@@ -58,33 +61,38 @@ await commit(page);
 check(Number(await page.locator('div:has(> dt:text-is("Avances guardados")) > dd').innerText()) === ready, `Keystone: ${ready} progress records saved`);
 await page.screenshot({ path: `${out}/33-import-done.png`, fullPage: true });
 
-// ── Nelson DLX (.csv, fractions, upper-case email) ──
-await upload(page, "DLX", `${S}/dlx_weekly_2026-12-09.csv`);
-check(await page.locator('select[data-field="student_email"]').inputValue() === "Email", "DLX: email column guessed");
+// ── Nelson DLX (legacy .xls, "Last, First (username)", missing activities) ──
+await upload(page, "DLX", `${S}/CCG.xls`);
+check(await page.locator('select[data-field="activities_missing"]').inputValue() === "Missing Activities", "DLX .xls: missing activities column guessed");
 await validate(page);
+check(await page.locator("text=/\\d+ actividades faltantes/").count() > 0, "DLX: missing activities shown");
 check(await page.locator("text=El alumno no está inscrito en este curso").count() === 1, "DLX: student not enrolled in the course is flagged");
-check(await page.locator("text=/^\\d+(\\.\\d+)?%$/").first().isVisible(), "DLX: 0–1 fractions shown as percents");
-await page.locator('li[data-status="unmatched"] button:has-text("Ignorar fila")').first().click();
+await page.locator('button:has-text("Inscribir en este curso")').click();
 await page.waitForFunction(() => document.querySelectorAll('li[data-status="unmatched"]').length === 0);
+check(await stat(page, "Requieren atención") === 0, "DLX: enrolling from the report fixes the row");
 await commit(page);
 
-// ── USPA (.xlsx, "Last, First", misspelled course, one row per missing assignment) ──
-await upload(page, "USPA", `${S}/uspa_missing_work_2026-12-09.xlsx`);
-check(await page.locator('select[data-field="assignment_title"]').inputValue() === "Missing Assignment", "USPA: assignment column guessed");
+// ── USPA (ExportForUpdate: grade only, course sections, orientation rows) ──
+await upload(page, "USPA", `${S}/Export.xlsx`);
+check(await page.locator('select[data-field="grade_pct"]').inputValue() === "Curr. Grd.", "USPA: current grade column guessed");
+check(await page.locator('select[data-field="progress_pct"]').inputValue() === "", "USPA: no progress column is invented");
 await validate(page);
+check(await stat(page, "Ignoradas") >= 5, "USPA: orientation rows without grade are skipped");
 const resolver = page.locator('select[data-resolve="course"]').first();
 check(((await resolver.inputValue()) ?? "") !== "", "USPA: misspelled course comes with a suggestion");
 await page.screenshot({ path: `${out}/34-import-resolve.png`, fullPage: true });
 await page.locator('button:has-text("Vincular")').first().click();
 await page.waitForFunction(() => document.querySelectorAll('select[data-resolve="course"]').length === 0);
-check(await stat(page, "Requieren atención") === 0, "USPA: linking the course fixes every row of it");
+check(await stat(page, "Requieren atención") === 1, "USPA: linking the course leaves only the unknown student");
+await page.locator('li[data-status="unmatched"] button:has-text("Ignorar fila")').first().click();
+await page.waitForFunction(() => document.querySelectorAll('li[data-status="unmatched"]').length === 0);
 await commit(page);
-check(Number(await page.locator('div:has(> dt:text-is("Tareas registradas")) > dd').innerText()) > 0, "USPA: missing assignments recorded");
+check(Number(await page.locator('div:has(> dt:text-is("Avances guardados")) > dd').innerText()) > 0, "USPA: grade-only records saved");
 
 // ── Same file again → warning; history + drops review ──
 await page.goto(`${base}/es/admin/imports`);
 await page.locator("label", { hasText: "Keystone" }).first().click();
-await page.setInputFiles('[data-testid="report-file"]', `${S}/keystone_progress_2026-12-09.xlsx`);
+await page.setInputFiles('[data-testid="report-file"]', KEY);
 await page.click('button:has-text("Subir y continuar")');
 check(await page.locator("text=Este archivo ya se importó y confirmó antes.").isVisible({ timeout: 10000 }).catch(() => false) || (await page.waitForSelector("text=Este archivo ya se importó", { timeout: 10000 }).then(() => true).catch(() => false)), "re-uploading the same file is caught");
 await page.goto(`${base}/es/admin/imports`);
