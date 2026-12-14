@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Search } from "lucide-react";
+import { Search, UserPlus } from "lucide-react";
 import { z } from "zod";
 import { requireRole } from "@/lib/auth/guard";
 import { getStudentList, type StudentListRow } from "@/lib/queries/admin";
@@ -102,7 +102,12 @@ export default async function StudentsPage({
 
   return (
     <>
-      <PageHeader title={t("students.title")} subtitle={t("students.subtitle", { count: rows.length })} />
+      <PageHeader title={t("students.title")} subtitle={t("students.subtitle", { count: rows.length })}
+        action={profile.role === "admin" ? (
+          <Link href="/admin/students/import" data-testid="import-students" className="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-brand-800">
+            <UserPlus className="h-3.5 w-3.5" /> {t("roster.open")}
+          </Link>
+        ) : undefined} />
 
       <Card className="mb-4 p-3">
         <form className="flex flex-wrap items-center gap-2" role="search">

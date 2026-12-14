@@ -14,7 +14,7 @@ export const NAV: Record<Role, NavItem[]> = {
     { key: "requests", href: "/admin/requests", icon: "BellRing" },
     { key: "followUp", href: "/admin/follow-up", icon: "MessagesSquare" },
     { key: "teachers", href: "/admin/teachers", icon: "Presentation" },
-    { key: "parents", href: "/admin/parents", icon: "Users", phase: 6 },
+    { key: "importStudents", href: "/admin/students/import", icon: "Users" },
     { key: "courses", href: "/admin/courses", icon: "BookOpen", phase: 2 },
     { key: "attendance", href: "/admin/attendance", icon: "ScanLine", phase: 7 },
     { key: "reports", href: "/admin/reports", icon: "FileText", phase: 7 },
@@ -38,16 +38,14 @@ export const NAV: Record<Role, NavItem[]> = {
   ],
   student: [
     { key: "home", href: "/student", icon: "LayoutDashboard" },
-    { key: "myCourses", href: "/student/courses", icon: "BookOpen", phase: 6 },
+    { key: "myCourses", href: "/student/courses", icon: "BookOpen" },
     { key: "mySchedule", href: "/student/schedule", icon: "CalendarRange" },
-    { key: "pending", href: "/student/pending", icon: "ListTodo", phase: 6 },
+    { key: "pending", href: "/student/pending", icon: "ListTodo" },
     { key: "checkIn", href: "/student/check-in", icon: "QrCode", phase: 7 },
   ],
   parent: [
-    { key: "home", href: "/parent", icon: "LayoutDashboard" },
+    { key: "children", href: "/parent", icon: "Users" },
     { key: "schedule", href: "/parent/schedule", icon: "CalendarRange" },
-    { key: "children", href: "/parent/children", icon: "Users", phase: 6 },
-    { key: "progress", href: "/parent/progress", icon: "ChartNoAxesCombined", phase: 6 },
     { key: "notifications", href: "/parent/notifications", icon: "Bell", phase: 7 },
   ],
 };

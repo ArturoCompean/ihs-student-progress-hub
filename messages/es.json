@@ -71,7 +71,8 @@
     "children": "Mis hijos",
     "notifications": "Notificaciones",
     "schedule": "Horario",
-    "readOnly": "Solo lectura"
+    "readOnly": "Solo lectura",
+    "importStudents": "Alumnos y padres (Excel)"
   },
   "status": {
     "on_track": "En tiempo",
@@ -690,6 +691,170 @@
       "mismatch": "Las dos contraseñas nuevas no coinciden.",
       "same": "La contraseña nueva debe ser distinta de la temporal.",
       "failed": "No se pudo guardar. Inténtalo de nuevo."
+    }
+  },
+  "roster": {
+    "open": "Importar alumnos",
+    "title": "Importar alumnos y padres",
+    "subtitle": "Sube el Excel con la lista de alumnos. La app crea o actualiza a cada alumno, crea las cuentas y liga a cada padre solo con sus hijos.",
+    "cardTitle": "Lista de alumnos",
+    "cardSubtitle": "Primero verás una vista previa; nada se guarda hasta que confirmes.",
+    "drop": "Arrastra aquí el Excel o haz clic para elegirlo",
+    "reading": "Leyendo…",
+    "previewBtn": "Ver vista previa",
+    "saving": "Guardando…",
+    "help": {
+      "title": "¿Qué columnas necesita?",
+      "body": "Matrícula, nombre(s), apellidos y grado son obligatorios. Opcionales: correo del alumno, grupo, y nombre, correo y teléfono de la madre, del padre o del tutor. Solo se crea una cuenta para los padres que tienen correo.",
+      "template": "Descargar plantilla"
+    },
+    "errors": {
+      "forbidden": "Solo la administración puede importar alumnos.",
+      "empty": "El archivo está vacío.",
+      "tooBig": "El archivo pesa más de 10 MB.",
+      "format": "No se pudo leer el archivo. Usa .xlsx, .xls o .csv.",
+      "noHeader": "No se encontró la fila de encabezados.",
+      "tooManyRows": "El archivo tiene demasiadas filas.",
+      "timeout": "El archivo tardó demasiado en leerse.",
+      "columns": "Faltan columnas obligatorias.",
+      "nothingToDo": "No hay filas válidas para guardar.",
+      "failed": "No se pudo guardar. No se creó nada; inténtalo de nuevo."
+    },
+    "problems": {
+      "needCode": "Matrícula (o ID del alumno)",
+      "needName": "Nombre y apellidos (o nombre completo)",
+      "needGrade": "Grado"
+    },
+    "foundColumns": "Columnas encontradas: {list}",
+    "stats": {
+      "create": "Alumnos nuevos",
+      "update": "Se actualizan",
+      "unchanged": "Sin cambios",
+      "error": "Con errores",
+      "accounts": "Cuentas nuevas",
+      "links": "Ligas padre–hijo nuevas"
+    },
+    "newGroups": "Grupos nuevos que se crearán: {list}",
+    "filters": {
+      "all": "Todas",
+      "create": "Nuevos",
+      "update": "Actualizan",
+      "unchanged": "Sin cambios",
+      "error": "Con errores"
+    },
+    "cols": {
+      "row": "Fila",
+      "student": "Alumno",
+      "grade": "Grado y grupo",
+      "parents": "Padres / tutores",
+      "result": "Resultado"
+    },
+    "newGroup": "grupo nuevo",
+    "newAccount": "cuenta nueva",
+    "actions": {
+      "create": "Nuevo",
+      "update": "Se actualiza",
+      "unchanged": "Sin cambios",
+      "error": "No se importa"
+    },
+    "changes": {
+      "name": "nombre",
+      "email": "correo",
+      "grade": "grado",
+      "group": "grupo"
+    },
+    "rowErrors": {
+      "missing_code": "Falta la matrícula.",
+      "bad_code": "La matrícula solo puede tener letras, números, punto o guion.",
+      "missing_name": "Falta nombre o apellidos.",
+      "missing_grade": "Falta el grado.",
+      "unknown_grade": "No reconozco ese grado.",
+      "bad_email": "El correo del alumno no es válido.",
+      "bad_parent_email": "El correo de un padre no es válido.",
+      "duplicate_code": "La matrícula está repetida en el archivo.",
+      "email_in_use": "Ese correo ya es de otra cuenta.",
+      "parent_email_in_use": "El correo del padre ya es de una cuenta que no es de padre (por ejemplo, un maestro).",
+      "parent_same_as_student": "El correo del padre es el mismo que el del alumno."
+    },
+    "rowWarnings": {
+      "parent_without_email": "Hay un padre sin correo: no se le crea cuenta.",
+      "no_parents": "Sin padres en el archivo."
+    },
+    "confirm": "Se guardarán los cambios y se crearán {accounts} cuentas con contraseña temporal. ¿Continuar?",
+    "commit": "Importar {count} alumnos",
+    "errorsSkipped": "Las {count} filas con errores no se importan; corrígelas en el Excel y vuelve a subirlo.",
+    "done": {
+      "title": "Importación lista",
+      "summary": "{created} alumnos nuevos, {updated} actualizados, {accounts} cuentas creadas y {links} ligas padre–hijo nuevas.",
+      "skipped": "No se pudo crear cuenta para: {list} (el correo ya existe).",
+      "noAccounts": "No hubo cuentas nuevas que imprimir.",
+      "another": "Importar otro archivo"
+    },
+    "cards": {
+      "warning": "Imprime o guarda estas hojas ahora: las contraseñas temporales solo se muestran esta vez. Si alguien pierde la suya, genera una nueva desde su perfil.",
+      "print": "Imprimir {count, plural, one {# hoja} other {# hojas}}"
+    },
+    "access": {
+      "title": "Accesos a la app",
+      "subtitle": "Cuentas del alumno y de sus padres.",
+      "login": "Usuario",
+      "noAccount": "Sin cuenta",
+      "pendingFirst": "No ha entrado (contraseña temporal)",
+      "active": "Contraseña propia",
+      "reset": "Nueva contraseña temporal",
+      "confirm": "¿Generar una nueva contraseña temporal para {name}? La anterior dejará de funcionar.",
+      "student": "Alumno",
+      "rel": {
+        "mother": "Madre",
+        "father": "Padre",
+        "guardian": "Tutor"
+      },
+      "noParents": "No tiene padres ligados.",
+      "error": "No se pudo generar la contraseña."
+    }
+  },
+  "family": {
+    "progressTitle": "Avance por materia",
+    "progressSubtitle": "Avance real contra el esperado en cada curso, con su historial. Si crees que un dato está atrasado, pide una actualización.",
+    "myCoursesTitle": "Mis cursos",
+    "myCoursesSubtitle": "Tu avance en cada curso del Learning Hub.",
+    "noStudent": "Tu cuenta aún no está ligada a un alumno. Avisa a la coordinación IHS.",
+    "parentSubtitle": "El avance de tus hijos en el Learning Hub.",
+    "grade": "Calif. {grade}",
+    "noCourses": "Sin cursos activos.",
+    "pendingCount": "{count, plural, =0 {Sin pendientes reportados} one {# pendiente} other {# pendientes}}",
+    "seeDetail": "Ver detalle",
+    "seeSchedule": "Ver horario",
+    "request": {
+      "button": "Solicitar actualización de avance",
+      "explain": "La coordinación IHS recibirá tu solicitud y actualizará el avance de este curso con el reporte más reciente del proveedor.",
+      "notePlaceholder": "Comentario opcional (por ejemplo: ya entregué las tareas de la unidad 3)",
+      "send": "Enviar solicitud",
+      "cancel": "Cancelar",
+      "sent": "Solicitud enviada el {date}; la coordinación la está revisando.",
+      "inProgress": "La coordinación está actualizando este curso (solicitado el {date}).",
+      "resolved": "Actualizado el {date}",
+      "closed": "Solicitud cerrada el {date}",
+      "again": "puedes volver a pedirlo desde el {date}",
+      "errors": {
+        "open": "Ya hay una solicitud abierta para este curso.",
+        "cooldown": "Ya se pidió una actualización hace poco. Inténtalo en unos días.",
+        "forbidden": "No puedes pedir actualizaciones para este alumno.",
+        "invalid": "Solicitud no válida.",
+        "failed": "No se pudo enviar. Inténtalo de nuevo."
+      }
+    },
+    "pending": {
+      "title": "Pendientes",
+      "subtitle": "Tareas abiertas por curso según el último reporte de cada proveedor.",
+      "none": "No hay pendientes reportados.",
+      "missing": "{count, plural, one {# actividad faltante} other {# actividades faltantes}}",
+      "due": "Entrega: {date}",
+      "overdue": "Vencida: {date}",
+      "noDate": "Sin fecha",
+      "source": "Solo se muestra lo que incluyen los reportes de Keystone, Nelson Academy DLX y USPA; la app no inventa tareas.",
+      "pageTitle": "Mis pendientes",
+      "pageSubtitle": "Lo que te falta entregar en cada curso."
     }
   }
 }

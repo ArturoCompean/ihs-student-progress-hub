@@ -166,7 +166,7 @@ export type Snapshot = {
 };
 
 export type PlannedParent = RosterParent & { email: string; parent_id: string | null; profile_id: string | null; newAccount: boolean; newLink: boolean };
-export type PlannedRow = RosterRow & {
+export type PlannedRow = Omit<RosterRow, "parents"> & {
   action: "create" | "update" | "unchanged" | "error";
   student_id: string | null; grade_id: string | null; group_id: string | null; newGroup: string | null;
   changes: ("name" | "email" | "grade" | "group")[]; newAccount: boolean; parents: PlannedParent[];

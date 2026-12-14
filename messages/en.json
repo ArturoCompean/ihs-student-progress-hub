@@ -71,7 +71,8 @@
     "children": "My children",
     "notifications": "Notifications",
     "schedule": "Schedule",
-    "readOnly": "Read only"
+    "readOnly": "Read only",
+    "importStudents": "Students & parents (Excel)"
   },
   "status": {
     "on_track": "On track",
@@ -690,6 +691,170 @@
       "mismatch": "The two new passwords do not match.",
       "same": "The new password must be different from the temporary one.",
       "failed": "It could not be saved. Please try again."
+    }
+  },
+  "roster": {
+    "open": "Import students",
+    "title": "Import students and parents",
+    "subtitle": "Upload the Excel student list. The app creates or updates each student, creates the accounts and links each parent only to their own children.",
+    "cardTitle": "Student list",
+    "cardSubtitle": "You will see a preview first; nothing is saved until you confirm.",
+    "drop": "Drop the Excel file here or click to choose it",
+    "reading": "Reading…",
+    "previewBtn": "Preview",
+    "saving": "Saving…",
+    "help": {
+      "title": "Which columns are needed?",
+      "body": "Student ID, first name(s), last name(s) and grade are required. Optional: student e-mail, group, and the mother's, father's or guardian's name, e-mail and phone. Only parents with an e-mail get an account.",
+      "template": "Download template"
+    },
+    "errors": {
+      "forbidden": "Only administrators can import students.",
+      "empty": "The file is empty.",
+      "tooBig": "The file is larger than 10 MB.",
+      "format": "The file could not be read. Use .xlsx, .xls or .csv.",
+      "noHeader": "No header row was found.",
+      "tooManyRows": "The file has too many rows.",
+      "timeout": "The file took too long to read.",
+      "columns": "Required columns are missing.",
+      "nothingToDo": "There are no valid rows to save.",
+      "failed": "It could not be saved. Nothing was created; please try again."
+    },
+    "problems": {
+      "needCode": "Student ID",
+      "needName": "First and last name (or full name)",
+      "needGrade": "Grade"
+    },
+    "foundColumns": "Columns found: {list}",
+    "stats": {
+      "create": "New students",
+      "update": "Will be updated",
+      "unchanged": "No changes",
+      "error": "With errors",
+      "accounts": "New accounts",
+      "links": "New parent–child links"
+    },
+    "newGroups": "New groups to be created: {list}",
+    "filters": {
+      "all": "All",
+      "create": "New",
+      "update": "Updated",
+      "unchanged": "No changes",
+      "error": "With errors"
+    },
+    "cols": {
+      "row": "Row",
+      "student": "Student",
+      "grade": "Grade and group",
+      "parents": "Parents / guardians",
+      "result": "Result"
+    },
+    "newGroup": "new group",
+    "newAccount": "new account",
+    "actions": {
+      "create": "New",
+      "update": "Updated",
+      "unchanged": "No changes",
+      "error": "Not imported"
+    },
+    "changes": {
+      "name": "name",
+      "email": "e-mail",
+      "grade": "grade",
+      "group": "group"
+    },
+    "rowErrors": {
+      "missing_code": "Student ID is missing.",
+      "bad_code": "Student ID may only contain letters, numbers, dots or hyphens.",
+      "missing_name": "First or last name is missing.",
+      "missing_grade": "Grade is missing.",
+      "unknown_grade": "Unknown grade.",
+      "bad_email": "The student's e-mail is not valid.",
+      "bad_parent_email": "A parent's e-mail is not valid.",
+      "duplicate_code": "The student ID appears more than once in the file.",
+      "email_in_use": "That e-mail already belongs to another account.",
+      "parent_email_in_use": "The parent's e-mail belongs to a non-parent account (e.g. a teacher).",
+      "parent_same_as_student": "The parent's e-mail is the same as the student's."
+    },
+    "rowWarnings": {
+      "parent_without_email": "A parent has no e-mail: no account is created for them.",
+      "no_parents": "No parents in the file."
+    },
+    "confirm": "Changes will be saved and {accounts} accounts with a temporary password will be created. Continue?",
+    "commit": "Import {count} students",
+    "errorsSkipped": "The {count} rows with errors are not imported; fix them in Excel and upload again.",
+    "done": {
+      "title": "Import complete",
+      "summary": "{created} new students, {updated} updated, {accounts} accounts created and {links} new parent–child links.",
+      "skipped": "No account could be created for: {list} (the e-mail already exists).",
+      "noAccounts": "There were no new accounts to print.",
+      "another": "Import another file"
+    },
+    "cards": {
+      "warning": "Print or save these sheets now: temporary passwords are shown only this once. If someone loses theirs, issue a new one from their profile.",
+      "print": "Print {count, plural, one {# sheet} other {# sheets}}"
+    },
+    "access": {
+      "title": "App access",
+      "subtitle": "The student's and their parents' accounts.",
+      "login": "Login",
+      "noAccount": "No account",
+      "pendingFirst": "Not signed in yet (temporary password)",
+      "active": "Own password",
+      "reset": "New temporary password",
+      "confirm": "Issue a new temporary password for {name}? The previous one will stop working.",
+      "student": "Student",
+      "rel": {
+        "mother": "Mother",
+        "father": "Father",
+        "guardian": "Guardian"
+      },
+      "noParents": "No linked parents.",
+      "error": "The password could not be issued."
+    }
+  },
+  "family": {
+    "progressTitle": "Progress by course",
+    "progressSubtitle": "Actual vs. expected progress in each course, with its history. If something looks out of date, ask for an update.",
+    "myCoursesTitle": "My courses",
+    "myCoursesSubtitle": "Your progress in each Learning Hub course.",
+    "noStudent": "Your account is not linked to a student yet. Please tell the IHS office.",
+    "parentSubtitle": "Your children's progress in the Learning Hub.",
+    "grade": "Grade {grade}",
+    "noCourses": "No active courses.",
+    "pendingCount": "{count, plural, =0 {No reported pending work} one {# pending item} other {# pending items}}",
+    "seeDetail": "See details",
+    "seeSchedule": "See schedule",
+    "request": {
+      "button": "Request a progress update",
+      "explain": "The IHS office will receive your request and update this course with the provider's latest report.",
+      "notePlaceholder": "Optional comment (e.g. I already turned in unit 3)",
+      "send": "Send request",
+      "cancel": "Cancel",
+      "sent": "Request sent on {date}; the office is reviewing it.",
+      "inProgress": "The office is updating this course (requested on {date}).",
+      "resolved": "Updated on {date}",
+      "closed": "Request closed on {date}",
+      "again": "you can ask again from {date}",
+      "errors": {
+        "open": "There is already an open request for this course.",
+        "cooldown": "An update was requested recently. Please try again in a few days.",
+        "forbidden": "You cannot request updates for this student.",
+        "invalid": "Invalid request.",
+        "failed": "It could not be sent. Please try again."
+      }
+    },
+    "pending": {
+      "title": "Pending work",
+      "subtitle": "Open assignments by course, from each provider's latest report.",
+      "none": "No pending work reported.",
+      "missing": "{count, plural, one {# missing activity} other {# missing activities}}",
+      "due": "Due: {date}",
+      "overdue": "Overdue: {date}",
+      "noDate": "No date",
+      "source": "Only what Keystone, Nelson Academy DLX and USPA reports include is shown; the app never invents assignments.",
+      "pageTitle": "My pending work",
+      "pageSubtitle": "What you still have to turn in for each course."
     }
   }
 }

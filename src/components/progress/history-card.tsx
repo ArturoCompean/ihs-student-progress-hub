@@ -4,19 +4,23 @@ import { Card, CardHeader, CourseChip, StatusBadge } from "@/components/ui";
 import { ProgressChart } from "./progress-chart";
 
 /** Per-course progress history for one student (admin, coordinator; later parents and students). */
-export async function ProgressHistoryCard({ history, today }: { history: EnrollmentHistory[]; today: string }) {
+export async function ProgressHistoryCard({ history, today, title, subtitle, actions }: {
+  history: EnrollmentHistory[]; today: string; title?: string; subtitle?: string;
+  /** Extra controls per course (e.g. the families' "request update" button), keyed by enrollment id. */
+  actions?: Record<string, React.ReactNode>;
+}) {
   const t = await getTranslations("progress");
   const ts = await getTranslations("status");
   return (
     <Card className="scroll-mt-6">
       <div id="progress" />
-      <CardHeader title={t("history.title")} subtitle={t("history.subtitle")} />
+      <CardHeader title={title ?? t("history.title")} subtitle={subtitle ?? t("history.subtitle")} />
       {history.length === 0 ? (
         <p className="px-5 py-6 text-sm text-muted">{t("history.empty")}</p>
       ) : (
         <div className="grid gap-px bg-line lg:grid-cols-2" data-testid="history-cards">
           {history.map((e) => (
-            <section key={e.enrollment_id} className="space-y-3 bg-card p-5">
+            <section key={e.enrollment_id} className="space-y-3 bg-card p-5" data-enrollment={e.enrollment_id}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <CourseChip name={e.course} color={e.course_color} provider={e.provider} />
                 <StatusBadge status={e.academic_status} label={ts(e.academic_status)} />
@@ -27,6 +31,7 @@ export async function ProgressHistoryCard({ history, today }: { history: Enrollm
                 <Stat label={t("history.grade")} value={e.grade_pct === null ? (e.grade_letter ?? "—") : `${Math.round(e.grade_pct)}%`} />
                 <Stat label={t("history.missing")} value={e.activities_missing === null ? "—" : String(e.activities_missing)} />
               </dl>
+              {actions?.[e.enrollment_id]}
               <ProgressChart points={e.points} start={e.start_date} end={e.target_end_date} today={today} />
               <p className="text-[11px] text-muted">{t("history.dates", { start: e.start_date, end: e.target_end_date })}{e.last_activity_at ? ` · ${t("history.lastActivity", { date: e.last_activity_at })}` : ""}</p>
               {e.assignments.length > 0 && (

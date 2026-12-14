@@ -2,6 +2,7 @@ import { getFormatter, getTranslations, setRequestLocale } from "next-intl/serve
 import { MapPin } from "lucide-react";
 import { requireRole } from "@/lib/auth/guard";
 import { getStudentHome, schoolToday } from "@/lib/queries/student";
+import { Link } from "@/i18n/navigation";
 import { Card, CardHeader, PageHeader, ProgressCompare, StatusBadge } from "@/components/ui";
 
 export default async function StudentHome({ params, searchParams }: { params: Promise<{ locale: "es" | "en" }>; searchParams: Promise<{ date?: string }> }) {
@@ -51,7 +52,7 @@ export default async function StudentHome({ params, searchParams }: { params: Pr
           )}
         </Card>
         <Card>
-          <CardHeader title={t("student.courses")} />
+          <CardHeader title={t("student.courses")} action={<Link href="/student/courses" className="text-xs font-semibold text-brand-700 hover:underline dark:text-brand-300">{t("family.seeDetail")}</Link>} />
           <ul className="divide-y divide-line">
             {data.courses.map((c) => (
               <li key={c.enrollment_id} className="px-5 py-4">

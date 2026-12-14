@@ -40,23 +40,30 @@ Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `direccion@demo
 2. Ejecuta `supabase/migrations/*.sql` en orden (SQL Editor o `supabase db push`). **No** ejecutes `00_local_auth_stub.sql`.
 3. Para demo, ejecuta `supabase/seed.sql`.
 4. En Storage crea un bucket **privado** llamado `provider-reports` (archivos originales de los proveedores).
-5. En Vercel define `DATABASE_URL` (Transaction pooler), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (solo servidor, para guardar y descargar los reportes).
+5. En Vercel define `DATABASE_URL` (Transaction pooler), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (solo servidor, para guardar y descargar los reportes y para crear las cuentas de alumnos y padres). Opcional: `NEXT_PUBLIC_APP_URL` (dirección que se imprime en las hojas de acceso) y `STUDENT_LOGIN_DOMAIN` (dominio interno para alumnos sin correo; por defecto `alumnos.ihs-hub.local`).
 
 ## Importar reportes de proveedores
 
 Administración → **Importar reportes**: elige proveedor y fecha, sube el .xlsx o .csv, revisa el mapeo de columnas (se guarda como plantilla del proveedor), corrige alumnos o cursos no encontrados (la decisión se recuerda para las próximas semanas) y confirma. Cada reporte se agrega al historial; nunca se sobrescribe uno anterior. Las bajadas de avance quedan pendientes de revisión y las solicitudes de actualización de los alumnos se marcan como atendidas.
 
-Formatos reales soportados (dic 2026): Keystone/Stride (libro de 6 hojas; se toma «Active Courses & Progress»), Nelson DLX (.xls «Course Completion Grade Report», con actividades faltantes) y USPA («ExportForUpdate», solo calificación). Para probarlo hay tres reportes **ficticios** con esa misma estructura en `samples/reports/`. Se regeneran con `node scripts/generate-sample-reports.mts` después de cargar el seed.
+Formatos reales soportados (dic 2026): Keystone/Stride (libro de 6 hojas; se toma «Active Courses & Progress»), Nelson DLX (.xls «Course Completion Grade Report», con actividades faltantes) y USPA («ExportForUpdate»: calificación; el avance se calcula como Complete Assign ÷ (Complete + Pending Assign) y «% Course Complete», que es el tiempo transcurrido del curso, se usa como avance esperado; los renglones de orientación USPA_101 se ignoran con un clic). Para probarlo hay tres reportes **ficticios** con esa misma estructura en `samples/reports/`. Se regeneran con `node scripts/generate-sample-reports.mts` después de cargar el seed.
+
+## Alumnos, padres y accesos
+
+Administración → **Alumnos → Importar alumnos**: sube el Excel de la lista (descarga la plantilla ahí mismo). Obligatorio: matrícula, nombre(s), apellidos y grado; opcional: correo del alumno, grupo y nombre/correo/teléfono de madre, padre o tutor. Primero se ve una vista previa (nuevos, actualizados, sin cambios y errores, con el motivo); nada se guarda hasta confirmar. Al confirmar se crean o actualizan los alumnos, los grupos que falten, los padres (uno por correo, aunque tenga varios hijos) y su liga **solo con sus hijos**, y una cuenta para cada alumno y padre nuevo con **contraseña temporal**. Las hojas de acceso se imprimen en ese momento (bilingües, una por persona); las contraseñas no se guardan en ningún lado. Los alumnos entran con su **matrícula** (o su correo) y los padres con su correo; en el primer ingreso deben crear su propia contraseña. Si alguien la pierde, en el perfil del alumno → **Accesos a la app** → «Nueva contraseña temporal». Ejemplo ficticio: `samples/roster/alumnos-ejemplo.xlsx`.
+
+Portales: el alumno ve **Mis cursos** (avance contra esperado, historial, calificación) y **Mis pendientes**; el padre ve a **cada hijo** por separado. En cada curso hay un botón **Solicitar actualización de avance** que avisa a la coordinación (una solicitud abierta por curso y unos días de espera entre solicitudes).
 
 ## Pruebas
 
 ```bash
 npm test                 # reglas de estado, paridad de traducciones
-./scripts/test-db.sh     # 62 pruebas de RLS, horarios e historial en PostgreSQL local
+./scripts/test-db.sh     # 70 pruebas de RLS, horarios, historial y cuentas en PostgreSQL local
 node scripts/e2e-phase2.mjs http://localhost:3000 <id-de-john> screenshots   # 15 pruebas de flujo
 node scripts/e2e-phase3.mjs http://localhost:3000 screenshots <id-alumno-fuera-de-sus-grupos>   # 11 pruebas del portal del maestro
 node scripts/e2e-phase4.mjs http://localhost:3000 screenshots   # 29 pruebas de importación (usar con base recién creada)
 node scripts/e2e-phase5.mjs http://localhost:3000 screenshots   # 23 pruebas de progreso, alertas, solicitudes, tareas y seguimiento
+node scripts/e2e-phase6.mjs http://localhost:3000 screenshots   # 35 pruebas de importación de alumnos, contraseñas temporales y portales
 node scripts/screenshots.mjs http://localhost:3000 screenshots
 ```
 
@@ -67,5 +74,5 @@ node scripts/screenshots.mjs http://localhost:3000 screenshots
 3. ✅ Portal del maestro: clases del día con quién sale al Learning Hub, mis grupos, horario semanal por grupo; administración de maestros y grupos
 4. ✅ Importación Excel/CSV de Keystone, DLX y USPA: mapeo con plantillas, validación, historial sin sobrescribir y revisión de bajadas
 5. ✅ Tablero de progreso con filtros y agrupación, alertas, historial con gráfica por curso, solicitudes de actualización, tareas pendientes y seguimiento
-6. Portales de alumno y padre
+6. ✅ Importación de alumnos y padres desde Excel con cuentas y hojas de acceso impresas, cambio obligatorio de contraseña, portales de alumno y padre con «Solicitar actualización»
 7. Notificaciones, asistencia QR, reportes

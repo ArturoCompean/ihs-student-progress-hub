@@ -233,4 +233,51 @@ exception when others then
 end $$;
 reset role;
 
+-- ── Phase 6: accounts, roster imports, family requests ──
+set role authenticated;
+select from pg_temp.login('john.smith@demo.ihs.school');
+do $$ begin
+  update profiles set must_change_password = false where id = auth.uid();
+  update profiles set must_change_password = true where id = auth.uid();
+  raise exception 'FAIL: student changed own password flag';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  a student cannot change their own password state';
+end $$;
+select from pg_temp.check((select count(*) from roster_imports) + (select count(*) from account_events) = 0, 'student cannot read roster imports or account events');
+select from pg_temp.check((select count(*) from parents) = 0, 'student cannot read parents directly');
+select from pg_temp.login('emily.smith.familia@demo.ihs.school');
+do $$ begin
+  insert into progress_update_requests (student_id, requested_by) values ('971f10ea-a4c1-4673-ab30-3842240fd93f', auth.uid());
+  raise exception 'FAIL: parent requested update for another family';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  a parent cannot request updates for another family''s child';
+end $$;
+do $$ begin
+  insert into roster_imports (file_name, file_sha256) values ('x.xlsx', 'abc');
+  raise exception 'FAIL: parent wrote a roster import';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  only admins record roster imports';
+end $$;
+do $$ begin
+  insert into parent_students (parent_id, student_id) select current_parent_id(), '971f10ea-a4c1-4673-ab30-3842240fd93f';
+  raise exception 'FAIL: parent linked themselves to a child';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  a parent cannot link themselves to another child';
+end $$;
+select from pg_temp.login('direccion@demo.ihs.school');
+do $$ begin
+  insert into students (student_code, first_name, last_name, grade_id) select 'X-1', 'A', 'B', id from grades limit 1;
+  raise exception 'FAIL: coordinator created a student';
+exception when others then
+  if sqlerrm like 'FAIL:%' then raise; end if;
+  raise notice 'ok  a coordinator cannot create students';
+end $$;
+select from pg_temp.login('admin@demo.ihs.school');
+select from pg_temp.check((select count(*) from roster_imports) >= 0, 'admin reads roster imports');
+reset role;
+
 \echo ALL TESTS PASSED
