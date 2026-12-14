@@ -23,7 +23,7 @@ const q = (v: unknown) =>
 const out: string[] = [];
 const insert = (table: string, rows: Record<string, unknown>[]) => {
   if (!rows.length) return;
-  const cols = Object.keys(rows[0]);
+  const cols = [...new Set(rows.flatMap((r) => Object.keys(r)))];
   out.push(
     `insert into ${table} (${cols.join(", ")}) values\n` +
       rows.map((r) => `  (${cols.map((c) => q(r[c])).join(", ")})`).join(",\n") +
@@ -388,6 +388,9 @@ enrollments.forEach((e, ei) => {
       grade_pct: (68 + rand() * 30).toFixed(2),
       grade_letter: null,
       last_activity_at: addDays(d, -Math.floor(rand() * 5)),
+      // Nelson DLX reports activity counts; Keystone sends its own pace.
+      ...(course._p === "DLX" ? (() => { const total = 90 + (ei % 5) * 10; const done = Math.round((total * value) / 100); return { activities_total: total, activities_completed: done, activities_missing: total - done }; })() : {}),
+      ...(course._p === "KEYSTONE" ? { provider_expected_pct: exp.toFixed(2) } : {}),
       review_status: "none", // the trigger flags the drop as 'pending'
       is_manual: false,
       created_by: admin.id,
@@ -406,6 +409,7 @@ enrollments.forEach((e, ei) => {
       due_date: addDays(TODAY, 2 + Math.floor(rand() * 10)),
       source: "provider_report",
       report_id: uuid(`rep:${course._p}:2026-12-07`),
+      report_date: "2026-12-07",
       created_by: admin.id,
     });
   }

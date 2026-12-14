@@ -46,7 +46,7 @@ Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `direccion@demo
 
 Administración → **Importar reportes**: elige proveedor y fecha, sube el .xlsx o .csv, revisa el mapeo de columnas (se guarda como plantilla del proveedor), corrige alumnos o cursos no encontrados (la decisión se recuerda para las próximas semanas) y confirma. Cada reporte se agrega al historial; nunca se sobrescribe uno anterior. Las bajadas de avance quedan pendientes de revisión y las solicitudes de actualización de los alumnos se marcan como atendidas.
 
-Para probarlo hay tres reportes ficticios en `samples/reports/` (Keystone .xlsx, DLX .csv, USPA .xlsx con tareas faltantes). Se regeneran con `node scripts/generate-sample-reports.mts` después de cargar el seed.
+Formatos reales soportados (dic 2026): Keystone/Stride (libro de 6 hojas; se toma «Active Courses & Progress»), Nelson DLX (.xls «Course Completion Grade Report», con actividades faltantes) y USPA («ExportForUpdate», solo calificación). Para probarlo hay tres reportes **ficticios** con esa misma estructura en `samples/reports/`. Se regeneran con `node scripts/generate-sample-reports.mts` después de cargar el seed.
 
 ## Pruebas
 
@@ -55,7 +55,8 @@ npm test                 # reglas de estado, paridad de traducciones
 ./scripts/test-db.sh     # 62 pruebas de RLS, horarios e historial en PostgreSQL local
 node scripts/e2e-phase2.mjs http://localhost:3000 <id-de-john> screenshots   # 15 pruebas de flujo
 node scripts/e2e-phase3.mjs http://localhost:3000 screenshots <id-alumno-fuera-de-sus-grupos>   # 11 pruebas del portal del maestro
-node scripts/e2e-phase4.mjs http://localhost:3000 screenshots   # 24 pruebas de importación (usar con base recién creada)
+node scripts/e2e-phase4.mjs http://localhost:3000 screenshots   # 29 pruebas de importación (usar con base recién creada)
+node scripts/e2e-phase5.mjs http://localhost:3000 screenshots   # 23 pruebas de progreso, alertas, solicitudes, tareas y seguimiento
 node scripts/screenshots.mjs http://localhost:3000 screenshots
 ```
 
@@ -65,6 +66,6 @@ node scripts/screenshots.mjs http://localhost:3000 screenshots
 2. ✅ Inscripciones, horarios individuales del Learning Hub, excepciones, cambio masivo, impresión y .ics; rol de coordinación (solo lectura)
 3. ✅ Portal del maestro: clases del día con quién sale al Learning Hub, mis grupos, horario semanal por grupo; administración de maestros y grupos
 4. ✅ Importación Excel/CSV de Keystone, DLX y USPA: mapeo con plantillas, validación, historial sin sobrescribir y revisión de bajadas
-5. Progreso, historial y alertas
+5. ✅ Tablero de progreso con filtros y agrupación, alertas, historial con gráfica por curso, solicitudes de actualización, tareas pendientes y seguimiento
 6. Portales de alumno y padre
 7. Notificaciones, asistencia QR, reportes

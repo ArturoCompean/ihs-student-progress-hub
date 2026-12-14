@@ -511,5 +511,159 @@
       "timeout": "The file took too long to read. Open it in Excel and save it as .xlsx."
     },
     "saved": "Done."
+  },
+  "progress": {
+    "title": "Progress",
+    "subtitle": "{count, plural, one {# active course} other {# active courses}} with their latest trusted report",
+    "searchPlaceholder": "Search student, ID or course",
+    "noProgress": "Grade only",
+    "today": "Today",
+    "daysAgo": "{count, plural, one {# day} other {# days}} ago",
+    "groupAvg": "Average {actual}% · expected {expected}%",
+    "groupRisk": "{count} at risk",
+    "cols": {
+      "student": "Student",
+      "course": "Course",
+      "progress": "Progress vs. expected",
+      "gap": "Gap",
+      "grade": "Grade",
+      "missing": "Missing",
+      "lastActivity": "Last activity",
+      "status": "Status"
+    },
+    "alerts": {
+      "title": "Needs action",
+      "at_risk": "At risk",
+      "review": "Drops to review",
+      "inactive": "No activity",
+      "low_grade": "Low grade",
+      "overdue": "Overdue work",
+      "stale": "Late report",
+      "requests": "Requests",
+      "follow_up": "Follow-ups due",
+      "hint": "No activity: over {days} days. Late report: not uploaded in {stale} days. Low grade: under {passing}%."
+    },
+    "chart": {
+      "actual": "Actual progress",
+      "expected": "Expected pace",
+      "pending": "Drop to review",
+      "today": "Today",
+      "grade": "Grade",
+      "missing": "{count} missing activities",
+      "aria": "Course progress over time",
+      "table": "Show data table",
+      "date": "Date",
+      "reviewCol": "Review",
+      "empty": "No progress reports yet.",
+      "gradeOnly": "This provider only reports grades, not % complete.",
+      "review": {
+        "none": "—",
+        "pending": "To review",
+        "accepted": "Accepted",
+        "rejected": "Rejected"
+      }
+    },
+    "history": {
+      "title": "Progress by course",
+      "subtitle": "History of every report. Nothing is overwritten.",
+      "empty": "No enrollments yet.",
+      "progress": "Progress",
+      "expected": "Expected",
+      "grade": "Grade",
+      "missing": "Missing",
+      "dates": "From {start} to {end}",
+      "lastActivity": "last activity {date}",
+      "assignments": "{count, plural, one {# pending assignment} other {# pending assignments}}"
+    }
+  },
+  "followup": {
+    "errors": {
+      "invalid": "Check the data.",
+      "forbidden": "You don't have permission to make changes.",
+      "locked": "It can no longer be changed.",
+      "unknown": "Couldn't save. Please try again."
+    },
+    "requests": {
+      "title": "Update requests",
+      "subtitle": "Students and parents ask you to update progress. Uploading a provider report marks them as answered automatically.",
+      "open": "Open",
+      "closed": "Closed",
+      "empty": "No requests here.",
+      "allCourses": "All their courses",
+      "by": "Asked by {name} ({role})",
+      "lastReport": "Last report: {date} · {pct}%",
+      "inProgress": "In progress",
+      "notePlaceholder": "Reply to the requester (optional)",
+      "resolve": "Mark answered",
+      "start": "I'm on it",
+      "cancel": "Cancel",
+      "byReport": "Answered by the {date} report",
+      "status": {
+        "resolved": "Answered",
+        "cancelled": "Cancelled",
+        "pending": "Pending",
+        "in_progress": "In progress"
+      }
+    },
+    "assignments": {
+      "title": "Pending assignments",
+      "subtitle": "{count, plural, one {# assignment} other {# assignments}} not turned in",
+      "search": "Search student or assignment",
+      "when": "When",
+      "whens": {
+        "all": "All",
+        "overdue": "Overdue",
+        "week": "Due in 7 days"
+      },
+      "source": "Source",
+      "sources": {
+        "provider_report": "Provider report",
+        "admin_manual": "Set by the school"
+      },
+      "snapshotHint": "Only each provider's latest list per course is shown; earlier lists stay in the history. Assignments are never invented: they come from the report or you add them.",
+      "empty": "No pending assignments with these filters.",
+      "noDue": "No date",
+      "overdue": "Overdue",
+      "markDone": "Turned in",
+      "add": "Add assignment",
+      "enrollment": "Student and course",
+      "titleField": "Assignment",
+      "due": "Due date",
+      "save": "Save",
+      "close": "Close",
+      "manualHint": "Marked as “Set by the school” so it's never confused with provider data."
+    },
+    "interventions": {
+      "title": "Follow-up",
+      "subtitle": "Record of actions with students, families and providers.",
+      "search": "Search student or reason",
+      "onlyOpen": "Open only",
+      "empty": "No follow-up records.",
+      "add": "New follow-up",
+      "student": "Student",
+      "date": "Date",
+      "followUpOn": "Check again on",
+      "reason": "Reason",
+      "reasonPlaceholder": "e.g. Progress 20 points below expected in Biology",
+      "contacted": "Contacted",
+      "contactedStudent": "Student",
+      "contactedParents": "Parents",
+      "contactedProvider": "Provider",
+      "agreements": "Agreements",
+      "notes": "Confidential notes",
+      "notesHint": "Only administrators see these. Coordinators have no access.",
+      "save": "Save",
+      "close": "Close",
+      "closed": "Closed",
+      "followUpOnLabel": "Check on {date}",
+      "outcome": "Outcome",
+      "outcomePlaceholder": "Outcome to close the follow-up",
+      "close_": "Close follow-up",
+      "flags": {
+        "contacted_student": "Student contacted",
+        "contacted_parents": "Parents contacted",
+        "contacted_provider": "Provider contacted"
+      }
+    }
   }
 }

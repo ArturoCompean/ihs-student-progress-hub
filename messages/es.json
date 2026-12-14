@@ -511,5 +511,159 @@
       "timeout": "El archivo tardó demasiado en leerse. Ábrelo en Excel y guárdalo como .xlsx."
     },
     "saved": "Listo."
+  },
+  "progress": {
+    "title": "Progreso",
+    "subtitle": "{count, plural, one {# curso activo} other {# cursos activos}} con su último reporte confiable",
+    "searchPlaceholder": "Buscar alumno, matrícula o curso",
+    "noProgress": "Solo calificación",
+    "today": "Hoy",
+    "daysAgo": "hace {count, plural, one {# día} other {# días}}",
+    "groupAvg": "Promedio {actual}% · esperado {expected}%",
+    "groupRisk": "{count} en riesgo",
+    "cols": {
+      "student": "Alumno",
+      "course": "Curso",
+      "progress": "Avance vs. esperado",
+      "gap": "Diferencia",
+      "grade": "Calif.",
+      "missing": "Faltantes",
+      "lastActivity": "Última actividad",
+      "status": "Estado"
+    },
+    "alerts": {
+      "title": "Requieren acción",
+      "at_risk": "En riesgo",
+      "review": "Bajadas por revisar",
+      "inactive": "Sin actividad",
+      "low_grade": "Calificación baja",
+      "overdue": "Tareas vencidas",
+      "stale": "Reporte atrasado",
+      "requests": "Solicitudes",
+      "follow_up": "Seguimientos por hacer",
+      "hint": "Sin actividad: más de {days} días. Reporte atrasado: más de {stale} días sin subirlo. Calificación baja: menos de {passing}%."
+    },
+    "chart": {
+      "actual": "Avance real",
+      "expected": "Ritmo esperado",
+      "pending": "Bajada por revisar",
+      "today": "Hoy",
+      "grade": "Calificación",
+      "missing": "{count} actividades faltantes",
+      "aria": "Gráfica de avance del curso a lo largo del tiempo",
+      "table": "Ver datos en tabla",
+      "date": "Fecha",
+      "reviewCol": "Revisión",
+      "empty": "Todavía no hay reportes de avance.",
+      "gradeOnly": "Este proveedor solo reporta calificación, no % de avance.",
+      "review": {
+        "none": "—",
+        "pending": "Por revisar",
+        "accepted": "Aceptada",
+        "rejected": "Rechazada"
+      }
+    },
+    "history": {
+      "title": "Avance por curso",
+      "subtitle": "Historial de cada reporte. Nada se sobrescribe.",
+      "empty": "Sin inscripciones todavía.",
+      "progress": "Avance",
+      "expected": "Esperado",
+      "grade": "Calif.",
+      "missing": "Faltantes",
+      "dates": "Del {start} al {end}",
+      "lastActivity": "última actividad {date}",
+      "assignments": "{count, plural, one {# tarea pendiente} other {# tareas pendientes}}"
+    }
+  },
+  "followup": {
+    "errors": {
+      "invalid": "Revisa los datos.",
+      "forbidden": "No tienes permiso para hacer cambios.",
+      "locked": "Ya no se puede modificar.",
+      "unknown": "No se pudo guardar. Inténtalo de nuevo."
+    },
+    "requests": {
+      "title": "Solicitudes de actualización",
+      "subtitle": "Alumnos y padres te piden actualizar el avance. Al subir un reporte del proveedor se marcan solas como atendidas.",
+      "open": "Abiertas",
+      "closed": "Cerradas",
+      "empty": "No hay solicitudes aquí.",
+      "allCourses": "Todos sus cursos",
+      "by": "Pidió {name} ({role})",
+      "lastReport": "Último reporte: {date} · {pct}%",
+      "inProgress": "En proceso",
+      "notePlaceholder": "Respuesta para quien pidió (opcional)",
+      "resolve": "Marcar atendida",
+      "start": "Estoy en ello",
+      "cancel": "Cancelar",
+      "byReport": "Atendida con el reporte del {date}",
+      "status": {
+        "resolved": "Atendida",
+        "cancelled": "Cancelada",
+        "pending": "Pendiente",
+        "in_progress": "En proceso"
+      }
+    },
+    "assignments": {
+      "title": "Tareas pendientes",
+      "subtitle": "{count, plural, one {# tarea} other {# tareas}} sin entregar",
+      "search": "Buscar alumno o tarea",
+      "when": "Cuándo",
+      "whens": {
+        "all": "Todas",
+        "overdue": "Vencidas",
+        "week": "Vencen en 7 días"
+      },
+      "source": "Origen",
+      "sources": {
+        "provider_report": "Reporte del proveedor",
+        "admin_manual": "Asignada por la escuela"
+      },
+      "snapshotHint": "Solo se muestra la lista más reciente de cada proveedor por curso; las listas anteriores quedan en el historial. Las tareas nunca se inventan: vienen del reporte o las agregas tú.",
+      "empty": "No hay tareas pendientes con estos filtros.",
+      "noDue": "Sin fecha",
+      "overdue": "Vencida",
+      "markDone": "Entregada",
+      "add": "Agregar tarea",
+      "enrollment": "Alumno y curso",
+      "titleField": "Tarea",
+      "due": "Fecha límite",
+      "save": "Guardar",
+      "close": "Cerrar",
+      "manualHint": "Se marca como «Asignada por la escuela» para no confundirla con los datos del proveedor."
+    },
+    "interventions": {
+      "title": "Seguimiento",
+      "subtitle": "Registro de acciones con alumnos, familias y proveedores.",
+      "search": "Buscar alumno o motivo",
+      "onlyOpen": "Solo abiertos",
+      "empty": "Sin registros de seguimiento.",
+      "add": "Nuevo seguimiento",
+      "student": "Alumno",
+      "date": "Fecha",
+      "followUpOn": "Volver a revisar el",
+      "reason": "Motivo",
+      "reasonPlaceholder": "Ej. Avance 20 puntos debajo de lo esperado en Biología",
+      "contacted": "Se contactó a",
+      "contactedStudent": "Alumno",
+      "contactedParents": "Padres",
+      "contactedProvider": "Proveedor",
+      "agreements": "Acuerdos",
+      "notes": "Notas confidenciales",
+      "notesHint": "Solo las ve administración. Coordinación no tiene acceso.",
+      "save": "Guardar",
+      "close": "Cerrar",
+      "closed": "Cerrado",
+      "followUpOnLabel": "Revisar el {date}",
+      "outcome": "Resultado",
+      "outcomePlaceholder": "Resultado para cerrar el seguimiento",
+      "close_": "Cerrar seguimiento",
+      "flags": {
+        "contacted_student": "Alumno contactado",
+        "contacted_parents": "Padres contactados",
+        "contacted_provider": "Proveedor contactado"
+      }
+    }
   }
 }

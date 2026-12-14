@@ -9,6 +9,8 @@ import { ScheduleEditor } from "@/components/schedule/schedule-editor";
 import { EnrollmentsCard } from "@/components/schedule/enrollments-card";
 import { ExceptionsCard } from "@/components/schedule/exceptions-card";
 import { Link } from "@/i18n/navigation";
+import { getStudentProgress } from "@/lib/queries/progress";
+import { ProgressHistoryCard } from "@/components/progress/history-card";
 
 export default async function StudentProfile({ params }: { params: Promise<{ locale: "es" | "en"; id: string }> }) {
   const { locale, id } = await params;
@@ -17,7 +19,7 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const t = await getTranslations();
   const today = schoolToday();
-  const data = await getStudentScheduleAdmin(profile.id, id, locale, today);
+  const [data, history] = await Promise.all([getStudentScheduleAdmin(profile.id, id, locale, today), getStudentProgress(profile.id, id, locale)]);
   if (!data) notFound();
   const readOnly = profile.role !== "admin";
   const { student } = data;
@@ -40,6 +42,7 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
       />
       {readOnly && <p className="mb-4 inline-flex rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 dark:bg-white/5 dark:text-slate-300">{t("nav.readOnly")}</p>}
       <div className="grid grid-cols-1 gap-6">
+        <ProgressHistoryCard history={history} today={today} />
         <Card>
           <CardHeader title={t("schedule.weekly")} subtitle={t("schedule.subtitle")} />
           <div className="p-4">

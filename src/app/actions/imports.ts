@@ -271,7 +271,8 @@ export async function commitReportAction(reportId: string): Promise<ImportResult
 
     // Open update requests for these students/courses are answered by this report.
     const resolved = await tx`
-      update progress_update_requests set status = 'resolved', resolved_by = ${me}, resolved_at = now()
+      update progress_update_requests set status = 'resolved', resolved_by = ${me}, resolved_at = now(),
+          resolution_note = ${'report:' + rep.report_date}
       where status in ('pending','in_progress')
         and (enrollment_id = any(${aff.enr}::uuid[]) or (enrollment_id is null and student_id = any(${aff.stu}::uuid[])))
       returning requested_by, student_id, enrollment_id`;
@@ -287,10 +288,7 @@ export async function commitReportAction(reportId: string): Promise<ImportResult
       await tx`insert into notifications (recipient_id, type, params, link)
                select id, 'progress_drop', ${tx.json(params)}, '/admin/imports#review' from profiles where role = 'admin' and is_active`;
     }
-    for (const q of resolved) {
-      await tx`insert into notifications (recipient_id, type, params, link)
-               values (${q.requested_by}, 'update_request_resolved', ${tx.json({ provider: rep.provider, date: rep.report_date, student_id: q.student_id })}, null)`;
-    }
+    // Requesters are notified by the database trigger on progress_update_requests.
     return { ok: true as const, id: reportId };
   });
   revalidatePath("/[locale]", "layout");
