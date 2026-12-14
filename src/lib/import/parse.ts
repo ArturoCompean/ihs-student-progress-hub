@@ -30,7 +30,7 @@ export function detectKind(name: string, buf: Uint8Array): FileKind {
  * Parses the file. Workbooks with several sheets (Keystone sends six) use `preferredSheet` when given,
  * otherwise the sheet whose headers look most like a progress report.
  */
-export async function parseReport(name: string, buf: Uint8Array, preferredSheet?: string | null): Promise<ParsedSheet> {
+export async function parseReport(name: string, buf: Uint8Array, preferredSheet?: string | null, score: (s: { headers: string[]; rows: unknown[] }) => number = sheetScore): Promise<ParsedSheet> {
   if (buf.byteLength === 0) throw new ParseError("empty");
   if (buf.byteLength > MAX_FILE_BYTES) throw new ParseError("tooBig");
   const kind = detectKind(name, buf);
@@ -44,7 +44,7 @@ export async function parseReport(name: string, buf: Uint8Array, preferredSheet?
   const sheetNames = grids.map((g) => g.name).filter((n): n is string => !!n);
   const usable = candidates.filter((c) => c.parsed);
   if (!usable.length) throw candidates[0]?.error ?? new ParseError("empty");
-  const chosen = (preferredSheet && usable.find((c) => c.grid.name === preferredSheet)) || usable.sort((a, b) => sheetScore(b.parsed!) - sheetScore(a.parsed!))[0];
+  const chosen = (preferredSheet && usable.find((c) => c.grid.name === preferredSheet)) || usable.sort((a, b) => score(b.parsed!) - score(a.parsed!))[0];
   if (chosen.parsed!.rows.length > MAX_ROWS) throw new ParseError("tooManyRows");
   return { ...chosen.parsed!, sheetNames };
 }

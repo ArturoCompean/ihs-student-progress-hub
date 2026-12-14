@@ -4,7 +4,9 @@
  *   node scripts/generate-sample-reports.mts
  *  · Keystone (Stride): .xlsx with six sheets; progress lives in "Active Courses & Progress".
  *  · Nelson Academy DLX: legacy .xls "Course Completion Grade Report"; names carry the username in parentheses.
- *  · USPA: .xlsx "ExportForUpdate", one row per enrollment, grade only (no % complete), orientation rows without grade.
+ *  · USPA: .xlsx "ExportForUpdate", one row per enrollment: current grade, "% Course Complete" (= share of the course
+ *    time already elapsed, NOT the student's progress), "% Assign Complete", Pending/Complete Assign; orientation rows
+ *    (USPA_101) without grade.
  * Each file also has the cases the wizard must catch: an unknown student, a course spelled differently,
  * a student in a course they are not enrolled in, and a progress drop.
  */
@@ -94,25 +96,38 @@ const out = "samples/reports";
   writeFileSync(`${out}/CCG.xls`, XLSX.write(wb, { type: "buffer", bookType: "biff8" }));
 }
 
-// ── USPA: ExportForUpdate (grade only) ──
+// ── USPA: ExportForUpdate ──
 {
   const wb = new ExcelJS.Workbook();
   const ws = wb.addWorksheet("ExportForUpdate");
   ws.addRow(["Id", "Grade Level", "Student", "Contact", "Section", "Pacing", "Curr. Grd.", "Faculty", "Enrollment Date", "Start Date", "End Date", "Exit Date",
-    "Attempted Credit", "Status", "Program", "Comments", "Organization", "Country", "Course Grd.", "Final Grade", "Earned Credit", "WGPA", "Grade Points", "Term", "School Year"]);
+    "Attempted Credit", "Status", "Program", "Comments", "Organization", "Country", "Course Grd.", "Final Grade", "Earned Credit", "WGPA", "Grade Points", "Term", "School Year",
+    "% Course Complete", "Days Start", "Days End", "% Assign Complete", "Pending Assign", "Complete Assign", "TotalAssignments", "AssignmentsPastDue"]);
   let id = 13169;
   const list = by("USPA");
   const typo = list.find((r) => r.course === "Environmental Science")!;
   const students = [...new Map(list.map((r) => [r.code, r])).values()];
-  const base = (r: { grade: number; last: string; first: string }, section: string, grade: string, start: string, end: string) =>
-    [id++, `${r.grade}th`, `${r.last}, ${r.first}`, "", section, "", grade, "Faculty, Demo", us(start, "1:30:19 PM"), us(start), us(end), "",
-     "0.5", "ACTIVE", "High School", `Created on ${us(start, "1:30:11 PM")}`, "Picacho McGregor", "", "", "", "", "", "", "Rolling Enrollment", ""];
+  const days = (a: string, b: string) => Math.max(0, Math.round((Date.parse(b) - Date.parse(a)) / 86400000));
+  // Assignments: total, completed and past due follow the student's progress; the rest are pending.
+  const assign = (pct: number | null, total: number) => {
+    if (pct === null) return { pctA: "0.00", pending: total, done: 0, past: 0 };
+    const done = Math.round((total * pct) / 100);
+    const past = Math.min(total - done, Math.round(rnd() * 3));
+    return { pctA: ((100 * done) / total * 0.95).toFixed(2), pending: total - done, done, past };
+  };
+  const base = (r: { grade: number; last: string; first: string }, section: string, grade: string, start: string, end: string, pct: number | null = null) => {
+    const a = assign(pct, section === "USPA_101" ? 10 : 30 + Math.round(rnd() * 16));
+    const ds = days(start, REPORT_DATE), de = days(REPORT_DATE, end);
+    return [id++, `${r.grade}th`, `${r.last}, ${r.first}`, "", section, "", grade, "Faculty, Demo", us(start, "1:30:19 PM"), us(start), us(end), "",
+     "0.5", "ACTIVE", "High School", `Created on ${us(start, "1:30:11 PM")}`, "Picacho McGregor", "", "", "", "", "", "", "Rolling Enrollment", "",
+     ds + de ? ((100 * ds) / (ds + de)).toFixed(2) : "0.00", String(ds), String(de), a.pctA, String(a.pending), String(a.done), String(a.pending + a.done), String(a.past)];
+  };
   for (const s of students) ws.addRow(base(s, "USPA_101", "", "2026-09-18", "2027-02-02")); // orientation, no grade
   for (const r of list) {
     const g = Math.max(55, Math.min(100, (r.gpct ?? 80) + (rnd() * 4 - 2)));
-    ws.addRow(base(r, r === typo ? "Enviromental Science A (v2)" : `${r.course} A`, g.toFixed(6), r.start, r.end));
+    ws.addRow(base(r, r === typo ? "Enviromental Science A (v2)" : `${r.course} A`, g.toFixed(6), r.start, r.end, next(r)));
   }
-  ws.addRow(base({ grade: 11, last: "Prueba", first: "Alumno" }, "Geometry A", "88.000000", "2026-10-16", "2027-02-02")); // unknown student
+  ws.addRow(base({ grade: 11, last: "Prueba", first: "Alumno" }, "Geometry A", "88.000000", "2026-10-16", "2027-02-02", 40)); // unknown student
   writeFileSync(`${out}/Export.xlsx`, Buffer.from(await wb.xlsx.writeBuffer()));
 }
 console.log("fictional sample reports written to", out);

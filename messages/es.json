@@ -391,7 +391,8 @@
         "activities_completed": "Actividades completadas",
         "activities_missing": "Actividades faltantes",
         "course_start_date": "Inicio del curso",
-        "course_end_date": "Fin del curso"
+        "course_end_date": "Fin del curso",
+        "activities_pending": "Actividades pendientes"
       },
       "dateOrder": "Formato de fechas como 07/12/2026",
       "mdy": "Mes/día/año (EE. UU.)",
@@ -452,7 +453,8 @@
       "grade": "Calif.",
       "missingActs": "{count} actividades faltantes",
       "computed": "calculado",
-      "computedHint": "Calculado: actividades completadas ÷ (completadas + faltantes)"
+      "computedHint": "Calculado: actividades completadas ÷ (completadas + faltantes)",
+      "ignoreCourse": "Ignorar este curso en todo el reporte"
     },
     "issues": {
       "student_unmatched": "Alumno no encontrado",

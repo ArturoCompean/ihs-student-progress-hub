@@ -6,6 +6,7 @@ import { getCurrentProfile, roleHome, type Profile, type Role } from "./session"
 export async function requireRole(locale: string, ...roles: Role[]): Promise<Profile> {
   const profile = await getCurrentProfile();
   if (!profile) return redirect({ href: "/login", locale }) as never;
+  if (profile.must_change_password) return redirect({ href: "/change-password", locale }) as never;
   if (!roles.includes(profile.role)) return redirect({ href: roleHome[profile.role], locale }) as never;
   return profile;
 }

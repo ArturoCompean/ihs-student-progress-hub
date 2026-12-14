@@ -162,6 +162,17 @@ describe("real provider formats", () => {
     expect(uspa).toEqual({ student_name: "Student", course_name: "Section", grade_pct: "Curr. Grd.", course_start_date: "Start Date", course_end_date: "End Date" });
     expect(checkMapping(uspa, ["Student", "Section", "Curr. Grd.", "Start Date", "End Date"])).toEqual([]);
   });
+  it("reads USPA's assignment columns: % Course Complete is elapsed time, progress comes from % Assign Complete", () => {
+    const h = ["Id", "Student", "Section", "Curr. Grd.", "% Course Complete", "Days Start", "Days End", "% Assign Complete", "Pending Assign", "Complete Assign",
+      "TotalAssignments", "AssignmentsPastDue", "LastAssignmentDate"];
+    expect(guessMapping(h)).toMatchObject({ progress_pct: "% Assign Complete", provider_expected_pct: "% Course Complete", activities_pending: "Pending Assign",
+      activities_completed: "Complete Assign", activities_total: "TotalAssignments", activities_missing: "AssignmentsPastDue", last_activity: "LastAssignmentDate" });
+    // Without the provider's % column, Arturo's rule applies: completed ÷ (completed + pending).
+    const out = applyMapping([{ S: "A, B", C: "Geometry A", D: "27", P: "5", X: "2" }],
+      { student_name: "S", course_name: "C", activities_completed: "D", activities_pending: "P", activities_missing: "X" });
+    expect(out[0].data).toMatchObject({ progress_pct: 84.38, progress_computed: true, activities_total: 32, activities_missing: 2 });
+    expect(checkMapping({ student_name: "S", course_name: "C", activities_completed: "D", activities_pending: "P" }, ["S", "C", "D", "P"])).toEqual([]);
+  });
   it("keeps grade-only rows, skips rows without any value, and treats -- / NG as empty", () => {
     const out = applyMapping([{ S: "A, B", C: "Geometry A", G: "96.670000", E: "2/2/2027 12:00:00 AM" }, { S: "A, B", C: "USPA_101", G: "", E: "" }, { S: "A, B", C: "X", G: "--", E: "" }],
       { student_name: "S", course_name: "C", grade_pct: "G", course_end_date: "E" });

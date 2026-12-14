@@ -13,7 +13,7 @@ const GROUPS: { key: "student" | "course" | "values" | "activities" | "assignmen
   { key: "student", fields: ["student_external_id", "student_email", "student_name", "student_first_name", "student_last_name"] },
   { key: "values", fields: ["progress_pct", "provider_expected_pct", "grade_pct", "grade_letter", "last_activity"] },
   { key: "course", fields: ["course_code", "course_name", "course_start_date", "course_end_date"] },
-  { key: "activities", fields: ["activities_total", "activities_completed", "activities_missing"] },
+  { key: "activities", fields: ["activities_total", "activities_completed", "activities_pending", "activities_missing"] },
   { key: "assignments", fields: ["assignment_title", "assignment_due", "assignment_status"] },
 ];
 

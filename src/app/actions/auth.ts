@@ -6,7 +6,7 @@ import { getCurrentProfile, roleHome, signIn, signOut } from "@/lib/auth/session
 import { withUser } from "@/lib/db";
 
 const credentials = z.object({
-  email: z.string().email().max(200),
+  email: z.string().trim().min(2).max(200),
   password: z.string().min(1).max(200),
   locale: z.enum(["es", "en"]),
 });
@@ -19,6 +19,7 @@ export async function signInAction(_prev: SignInState, form: FormData): Promise<
   const result = await signIn(parsed.data.email, parsed.data.password);
   if (!result.ok) return { error: result.error };
   // Land each person in their own language and role home.
+  if (result.profile.must_change_password) return redirect({ href: "/change-password", locale: result.profile.preferred_locale });
   return redirect({ href: roleHome[result.profile.role], locale: result.profile.preferred_locale });
 }
 

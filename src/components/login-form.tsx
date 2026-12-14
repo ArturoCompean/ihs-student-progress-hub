@@ -13,7 +13,7 @@ export function LoginForm({ locale }: { locale: string }) {
       <input type="hidden" name="locale" value={locale} />
       <label className="block">
         <span className="text-sm font-medium">{t("email")}</span>
-        <input name="email" type="email" required autoComplete="email" className="mt-1.5 block w-full rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm shadow-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15" />
+        <input name="email" type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false} className="mt-1.5 block w-full rounded-lg border border-line bg-card px-3.5 py-2.5 text-sm shadow-sm outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15" />
       </label>
       <label className="block">
         <span className="text-sm font-medium">{t("password")}</span>

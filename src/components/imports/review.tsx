@@ -4,7 +4,7 @@ import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, BookPlus, CircleCheck, EyeOff, Link2, RotateCcw, TriangleAlert, Undo2, UserPlus, UserX } from "lucide-react";
 import {
-  commitReportAction, createCoursesFromReportAction, discardReportAction, editMappingAction, enrollFromReportAction, ignoreRowAction,
+  commitReportAction, createCoursesFromReportAction, discardReportAction, editMappingAction, enrollFromReportAction, ignoreCourseRowsAction, ignoreRowAction,
   resolveRowAction, revalidateReportAction, type ImportResult,
 } from "@/app/actions/imports";
 import type { ReportRow } from "@/lib/queries/imports";
@@ -184,6 +184,9 @@ function RowItem({ row: r, reportId, students, courses, pending, run }: {
                 onPick={(id) => run(() => resolveRowAction(reportId, r.id, "course", id))} />
               <button type="button" disabled={pending} onClick={() => run(() => createCoursesFromReportAction(reportId, r.id))} className="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-700 hover:underline dark:text-brand-300">
                 <BookPlus className="h-3.5 w-3.5" /> {t("validate.createCourse")}
+              </button>
+              <button type="button" disabled={pending} data-testid="ignore-course" onClick={() => run(() => ignoreCourseRowsAction(reportId, r.id))} className="ml-3 inline-flex items-center gap-1 text-[11px] font-semibold text-muted hover:underline">
+                <EyeOff className="h-3.5 w-3.5" /> {t("validate.ignoreCourse")}
               </button>
             </div>
           ) : null}

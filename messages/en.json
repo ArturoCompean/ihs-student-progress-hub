@@ -391,7 +391,8 @@
         "activities_completed": "Completed activities",
         "activities_missing": "Missing activities",
         "course_start_date": "Course start",
-        "course_end_date": "Course end"
+        "course_end_date": "Course end",
+        "activities_pending": "Pending activities"
       },
       "dateOrder": "Date format for values like 07/12/2026",
       "mdy": "Month/day/year (US)",
@@ -452,7 +453,8 @@
       "grade": "Grade",
       "missingActs": "{count} missing activities",
       "computed": "calculated",
-      "computedHint": "Calculated: completed activities ÷ (completed + missing)"
+      "computedHint": "Calculated: completed activities ÷ (completed + missing)",
+      "ignoreCourse": "Ignore this course in the whole report"
     },
     "issues": {
       "student_unmatched": "Student not found",

@@ -16,6 +16,7 @@ export default async function AppLayout({ children, params }: { children: React.
   setRequestLocale(locale);
   const profile = await getCurrentProfile();
   if (!profile) return redirect({ href: "/login", locale });
+  if (profile.must_change_password) return redirect({ href: "/change-password", locale });
   const t = await getTranslations();
   const items = NAV[profile.role];
   const initials = profile.full_name.split(" ").map((p) => p[0]).slice(0, 2).join("");

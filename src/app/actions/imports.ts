@@ -200,6 +200,25 @@ export async function ignoreRowAction(reportId: string, rowId: string, ignore: b
   return r as ImportResult;
 }
 
+/** Ignores every unmatched row of the same course (e.g. USPA's orientation section "USPA_101"). */
+export async function ignoreCourseRowsAction(reportId: string, rowId: string): Promise<ImportResult> {
+  if (![reportId, rowId].every((v) => uuid.safeParse(v).success)) return { ok: false, error: "invalid" };
+  const r = await asAdmin(async (tx) => {
+    const [rep] = await tx`select status from provider_reports where id = ${reportId}`;
+    if (rep?.status !== "validated") return { ok: false as const, error: "locked" };
+    await tx`update provider_report_rows x set match_status = 'ignored', ignored_reason = 'manual'
+             from provider_report_rows src
+             where src.id = ${rowId} and src.report_id = ${reportId} and x.report_id = ${reportId}
+               and x.course_id is null and x.match_status <> 'ignored'
+               and coalesce(x.data->>'course_code', '') = coalesce(src.data->>'course_code', '')
+               and coalesce(x.data->>'course_name', '') = coalesce(src.data->>'course_name', '')`;
+    await validateReport(tx, reportId);
+    return { ok: true as const };
+  });
+  refresh();
+  return r as ImportResult;
+}
+
 export async function discardReportAction(reportId: string): Promise<ImportResult> {
   if (!uuid.safeParse(reportId).success) return { ok: false, error: "invalid" };
   const r = await asAdmin(async (tx) => {

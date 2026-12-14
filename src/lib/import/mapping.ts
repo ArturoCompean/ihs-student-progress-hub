@@ -17,6 +17,7 @@ export const TARGET_FIELDS = [
   "activities_total",
   "activities_completed",
   "activities_missing",
+  "activities_pending",
   "course_start_date",
   "course_end_date",
   "assignment_title",
@@ -35,14 +36,15 @@ const SYNONYMS: Record<TargetField, string[]> = {
   student_last_name: ["last", "last name", "lastname", "surname", "family name", "apellido", "apellidos"],
   course_code: ["course code", "course id", "main course id", "section code", "codigo", "clave", "course number"],
   course_name: ["course", "course title", "course name", "class", "subject", "section", "curso", "materia"],
-  progress_pct: ["% complete", "percent complete", "pct of crs complete", "course completion", "course completion pct", "completion", "progress", "progress %", "course progress", "avance", "progreso", "% avance", "pct complete"],
-  provider_expected_pct: ["pct of course duration consumed", "expected progress", "expected", "target progress", "avance esperado"],
+  progress_pct: ["% complete", "percent complete", "pct of crs complete", "course completion", "course completion pct", "completion", "progress", "progress %", "course progress", "avance", "progreso", "% avance", "pct complete", "% assign complete"],
+  provider_expected_pct: ["pct of course duration consumed", "% course complete", "expected progress", "expected", "target progress", "avance esperado"],
   grade_pct: ["current grade", "course grade", "curr. grd.", "grade %", "grade", "score", "overall grade", "calificacion", "grade percent", "avg score"],
   grade_letter: ["letter grade", "course letter grade", "letter", "grade letter", "letra"],
-  last_activity: ["last activity", "most recent assignment in course", "last login", "last accessed", "last access", "ultima actividad", "last active"],
-  activities_total: ["total activities", "total assignments", "actividades totales"],
-  activities_completed: ["completed activities", "completed assignments", "submitted", "actividades completadas"],
-  activities_missing: ["missing activities", "missing assignments", "not submitted", "actividades faltantes", "faltantes"],
+  last_activity: ["last activity", "most recent assignment in course", "last login", "last accessed", "last access", "ultima actividad", "last active", "last assignment date", "lastassignmentdate"],
+  activities_total: ["total activities", "total assignments", "totalassignments", "actividades totales"],
+  activities_completed: ["completed activities", "completed assignments", "complete assign", "submitted", "actividades completadas"],
+  activities_missing: ["missing activities", "missing assignments", "assignments past due", "assignmentspastdue", "past due assignments", "not submitted", "actividades faltantes", "faltantes"],
+  activities_pending: ["pending assign", "pending activities", "pending assignments", "actividades pendientes", "pendientes"],
   course_start_date: ["course start date", "start date", "student course start date", "fecha de inicio"],
   course_end_date: ["course end date", "end date", "fecha de fin", "fecha fin"],
   assignment_title: ["assignment", "missing assignment", "assignment title", "tarea", "actividad"],
@@ -94,7 +96,7 @@ export function checkMapping(m: Mapping, headers: string[]): MappingProblem[] {
   for (const f of TARGET_FIELDS) if (m[f] && !headers.includes(m[f]!)) p.push("unknownColumn");
   if (!m.student_external_id && !m.student_email && !m.student_name && !(m.student_first_name && m.student_last_name)) p.push("needStudent");
   if (!m.course_code && !m.course_name) p.push("needCourse");
-  if (!VALUE_FIELDS.some((f) => m[f]) && !(m.activities_completed && m.activities_total)) p.push("needValue");
+  if (!VALUE_FIELDS.some((f) => m[f]) && !(m.activities_completed && (m.activities_total || m.activities_pending))) p.push("needValue");
   return [...new Set(p)];
 }
 
@@ -184,16 +186,22 @@ export function applyMapping(rows: Record<string, unknown>[], m: Mapping): { dat
       const x = parsePercent(r[m.provider_expected_pct], fracExpected);
       if (x !== null && !Number.isNaN(x) && x >= 0 && x <= 100) d.provider_expected_pct = x;
     }
-    for (const f of ["activities_total", "activities_completed", "activities_missing"] as const) {
+    const counts: { activities_pending?: number } = {};
+    for (const f of ["activities_total", "activities_completed", "activities_missing", "activities_pending"] as const) {
       const v = str(r, f);
       if (v === undefined) continue;
       const n = Number(v.replace(",", "."));
-      if (Number.isInteger(n) && n >= 0) d[f] = n;
-      else issues.push("count_invalid");
+      if (!(Number.isInteger(n) && n >= 0)) issues.push("count_invalid");
+      else if (f === "activities_pending") counts.activities_pending = n;
+      else d[f] = n;
     }
-    // No % column but activity counts: progress = completed ÷ (completed + missing), or ÷ total.
+    if (d.activities_total === undefined && d.activities_completed !== undefined && counts.activities_pending !== undefined)
+      d.activities_total = d.activities_completed + counts.activities_pending;
+    // No % column but activity counts (Arturo's rule): progress = completed ÷ (completed + pending);
+    // DLX has no "pending", so its missing activities stand in; otherwise ÷ total.
     if (d.progress_pct === undefined && d.activities_completed !== undefined) {
-      const total = d.activities_missing !== undefined ? d.activities_completed + d.activities_missing : d.activities_total;
+      const total = counts.activities_pending !== undefined ? d.activities_completed + counts.activities_pending
+        : d.activities_missing !== undefined ? d.activities_completed + d.activities_missing : d.activities_total;
       if (total && total > 0 && d.activities_completed <= total) {
         d.progress_pct = Math.round((10000 * d.activities_completed) / total) / 100;
         d.progress_computed = true;

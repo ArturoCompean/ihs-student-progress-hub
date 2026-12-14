@@ -13,7 +13,7 @@ import { createSupabaseServerClient, supabaseConfigured } from "@/lib/supabase/s
  *                ALLOW_LOCAL_AUTH=true is set explicitly.
  */
 export type Role = "admin" | "coordinator" | "teacher" | "student" | "parent";
-export type Profile = { id: string; role: Role; full_name: string; email: string; preferred_locale: "es" | "en"; is_active: boolean };
+export type Profile = { id: string; role: Role; full_name: string; email: string; preferred_locale: "es" | "en"; is_active: boolean; must_change_password: boolean };
 
 const COOKIE = "ihs_session";
 const SESSION_HOURS = 8;
@@ -47,9 +47,20 @@ function throttled(email: string) {
 
 export type SignInResult = { ok: true; profile: Profile } | { ok: false; error: "invalid" | "inactive" | "tooMany" };
 
-export async function signIn(emailRaw: string, password: string): Promise<SignInResult> {
-  const email = emailRaw.trim().toLowerCase();
-  if (throttled(email)) return { ok: false, error: "tooMany" };
+/** The e-mail a person signs in with, given what they typed: an e-mail, or a student ID for students. */
+async function resolveLogin(login: string): Promise<string> {
+  const v = login.trim().toLowerCase();
+  if (v.includes("@")) return v;
+  const rows = await privilegedSql()`
+    select p.email from public.students s join public.profiles p on p.id = s.profile_id
+    where lower(s.student_code) = ${v} and p.role = 'student'`;
+  return (rows[0]?.email as string | undefined) ?? v;
+}
+
+export async function signIn(loginRaw: string, password: string): Promise<SignInResult> {
+  const typed = loginRaw.trim().toLowerCase();
+  if (throttled(typed)) return { ok: false, error: "tooMany" };
+  const email = await resolveLogin(typed);
 
   let userId: string | null = null;
   if (authMode() === "supabase") {
@@ -113,7 +124,7 @@ async function currentUserId(): Promise<string | null> {
 
 async function loadProfile(userId: string): Promise<Profile | null> {
   const rows = await withUser(userId, (tx) => tx`
-    select id, role, full_name, email, preferred_locale, is_active from public.profiles where id = ${userId}`);
+    select id, role, full_name, email, preferred_locale, is_active, must_change_password from public.profiles where id = ${userId}`);
   return (rows[0] as Profile | undefined) ?? null;
 }
 
