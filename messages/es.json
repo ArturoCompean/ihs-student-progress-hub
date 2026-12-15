@@ -246,7 +246,12 @@
       "cancel": "Cancelar",
       "datesConfirm": "Se cambiarán las fechas de: {scope} (inscripciones activas de este ciclo). ¿Continuar?",
       "datesHint": "El avance esperado se calcula con estas fechas cuando el proveedor no lo manda (DLX). Keystone y USPA traen su propio esperado.",
-      "datesApplied": "Fechas guardadas en {count, plural, one {# inscripción} other {# inscripciones}}."
+      "datesApplied": "Fechas guardadas en {count, plural, one {# inscripción} other {# inscripciones}}.",
+      "replaces": "Sustituye a:",
+      "replacesNone": "Ninguna clase",
+      "replacesOption": "{subject} ({code}) · {hours} h · desde {from}",
+      "replaceApplied": "Listo: {count, plural, one {# hora} other {# horas}} a la semana en el Learning Hub en lugar de esa clase.",
+      "replaceConflicts": "No se crearon estas horas porque ya tenía otro bloque: {hours}."
     },
     "exceptions": {
       "title": "Cambios temporales",

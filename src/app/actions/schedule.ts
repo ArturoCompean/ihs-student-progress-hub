@@ -100,6 +100,70 @@ export async function updateEnrollmentDatesAction(input: { enrollmentId: string;
   return r as ActionResult;
 }
 
+// ── IHS course replacing a class of the group timetable ──
+const replaceSchema = z.object({ enrollmentId: uuid, key: z.string().max(80).nullable() });
+
+/**
+ * The IHS course takes every hour of one class of the student's group timetable (for that timetable's dates).
+ * Blocks it got from an earlier choice are replaced; null removes them. When two courses of the student replace the
+ * same class, they take turns hour by hour. Blocks entered by hand are kept; colliding hours are reported.
+ */
+export async function setReplacementAction(input: { enrollmentId: string; key: string | null }): Promise<ActionResult> {
+  const p = replaceSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: "invalid" };
+  const today = schoolToday();
+  const r = await asAdmin(async (tx, profileId) => {
+    const [e] = await tx<{ student_id: string; group_id: string | null }[]>`
+      select e.student_id, s.group_id from enrollments e join students s on s.id = e.student_id where e.id = ${p.data.enrollmentId}`;
+    if (!e) return { ok: false as const, error: "invalid" };
+    // This course's earlier replacement: the part still to come is removed.
+    await tx`delete from schedule_slots where enrollment_id = ${p.data.enrollmentId} and replaces_subject is not null and effective_from >= ${today}::date`;
+    await tx`update schedule_slots set effective_to = ${today}::date - 1 where enrollment_id = ${p.data.enrollmentId} and replaces_subject is not null
+             and effective_from < ${today}::date and coalesce(effective_to, 'infinity') >= ${today}::date`;
+    if (!p.data.key) return { ok: true as const, count: 0 };
+    const [code, from, to] = p.data.key.split("|");
+    const sessions = await tx<{ day_of_week: number; starts_at: string; ends_at: string; subject: string; effective_from: string | null; effective_to: string | null }[]>`
+      select day_of_week, to_char(starts_at, 'HH24:MI') as starts_at, to_char(ends_at, 'HH24:MI') as ends_at, subject,
+             effective_from::text, effective_to::text
+      from class_sessions where group_id = ${e.group_id} and subject_code = ${code}
+        and coalesce(effective_from::text, '') = ${from ?? ""} and coalesce(effective_to::text, '') = ${to ?? ""}
+      order by day_of_week, starts_at`;
+    if (!sessions.length) return { ok: false as const, error: "noClass" };
+    const subject = sessions[0].subject;
+    const start = sessions[0].effective_from && sessions[0].effective_from > today ? sessions[0].effective_from : today;
+    const end = sessions[0].effective_to;
+    // Other courses of this student already replacing the same class share the hours.
+    const others = await tx<{ enrollment_id: string }[]>`
+      select distinct enrollment_id from schedule_slots where student_id = ${e.student_id} and replaces_subject = ${subject}
+        and enrollment_id <> ${p.data.enrollmentId} and coalesce(effective_to, 'infinity') >= ${start}::date`;
+    const sharers = [...others.map((o) => o.enrollment_id), p.data.enrollmentId];
+    if (others.length) await tx`delete from schedule_slots where enrollment_id = any(${others.map((o) => o.enrollment_id)}) and replaces_subject = ${subject}
+                                 and effective_from >= ${start}::date`;
+    const [loc] = await tx<{ id: string }[]>`select id from locations order by (name ilike '%hub%') desc, name limit 1`;
+    let count = 0;
+    const conflicts: string[] = [];
+    for (const [i, s] of sessions.entries()) {
+      const enrollmentId = sharers[i % sharers.length];
+      try {
+        await tx.savepoint(async (sp) => {
+          await sp`insert into schedule_slots (enrollment_id, student_id, day_of_week, starts_at, ends_at, location_id, effective_from, effective_to, replaces_subject, created_by)
+                   values (${enrollmentId}, ${e.student_id}, ${s.day_of_week}, ${s.starts_at}, ${s.ends_at}, ${loc.id}, ${start}, ${end}, ${subject}, ${profileId})`;
+        });
+        if (enrollmentId === p.data.enrollmentId) count++;
+      } catch (err) {
+        if (pgCode(err) !== "23P01") throw err;
+        conflicts.push(`${s.starts_at}–${s.ends_at}`);
+      }
+    }
+    // Hours that collide with blocks entered by hand are left out and named in the message.
+    return { ok: true as const, count, message: conflicts.length ? conflicts.join(", ") : undefined };
+  });
+  revalidatePath("/[locale]/admin", "layout");
+  revalidatePath("/[locale]/student", "layout");
+  revalidatePath("/[locale]/parent", "layout");
+  return r as ActionResult;
+}
+
 // ── Weekly blocks ──
 const localeOf = (form: FormData): "es" | "en" => (form.get("locale") === "en" ? "en" : "es");
 

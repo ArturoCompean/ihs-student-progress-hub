@@ -5,7 +5,10 @@ import { addDays, weekStart } from "@/lib/schedule";
 export type Enrollment = {
   id: string; course_id: string; course: string; color: string; provider: string; provider_color: string;
   status: "active" | "completed" | "withdrawn" | "paused"; start_date: string; target_end_date: string; weekly_blocks: number;
+  replaces?: string | null; // school class this IHS course takes the place of (current or upcoming semester)
 };
+/** A class of the student's group timetable that an IHS course can replace. */
+export type GroupSubject = { key: string; code: string; subject: string; from: string | null; to: string | null; hours: number };
 export type Slot = {
   id: string; enrollment_id: string; day_of_week: number; starts_at: string; ends_at: string; location_id: string; location: string;
   effective_from: string; effective_to: string | null; course: string; color: string; provider: string; provider_color: string;
@@ -84,10 +87,19 @@ export async function getStudentScheduleAdmin(userId: string, studentId: string,
       select e.id, e.course_id, c.${tx(name(locale))} as course, c.color, p.short_name as provider, p.color as provider_color,
              e.status, e.start_date::text, e.target_end_date::text,
              (select count(*)::int from schedule_slots s where s.enrollment_id = e.id
-                and coalesce(s.effective_to, 'infinity') >= ${today}::date) as weekly_blocks
+                and coalesce(s.effective_to, 'infinity') >= ${today}::date) as weekly_blocks,
+             (select string_agg(distinct s.replaces_subject, ', ') from schedule_slots s where s.enrollment_id = e.id
+                and s.replaces_subject is not null and coalesce(s.effective_to, 'infinity') >= ${today}::date) as replaces
       from enrollments e join courses c on c.id = e.course_id join providers p on p.id = c.provider_id
       where e.student_id = ${studentId}
       order by (e.status = 'active') desc, c.${tx(name(locale))}`;
+    const groupSubjects = await tx<GroupSubject[]>`
+      select cs.subject_code || '|' || coalesce(cs.effective_from::text, '') || '|' || coalesce(cs.effective_to::text, '') as key,
+             cs.subject_code as code, max(cs.subject) as subject, cs.effective_from::text as from, cs.effective_to::text as to, count(*)::int as hours
+      from class_sessions cs join students st on st.group_id = cs.group_id
+      where st.id = ${studentId} and cs.subject_code is not null and coalesce(cs.effective_to, 'infinity') >= ${today}::date
+      group by cs.subject_code, cs.effective_from, cs.effective_to
+      order by cs.effective_from nulls first, max(cs.subject)`;
     const slots = await activeSlots(tx, studentId, locale, today);
     const exceptions = await tx<ScheduleException[]>`
       select x.id, x.on_date::text, x.kind, x.reason, to_char(x.starts_at, 'HH24:MI') as starts_at, to_char(x.ends_at, 'HH24:MI') as ends_at,
@@ -111,7 +123,7 @@ export async function getStudentScheduleAdmin(userId: string, studentId: string,
         select 1 from enrollments e where e.student_id = ${studentId} and e.course_id = c.id and e.status in ('active', 'paused'))
       order by p.code, name`;
     const [year] = await tx<{ starts_on: string; ends_on: string }[]>`select starts_on::text, ends_on::text from school_years where is_current`;
-    return { student, enrollments, slots, exceptions, bell, locations, courses, year };
+    return { student, enrollments, slots, exceptions, bell, locations, courses, year, groupSubjects };
   });
 }
 

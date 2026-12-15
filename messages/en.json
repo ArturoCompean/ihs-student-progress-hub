@@ -246,7 +246,12 @@
       "cancel": "Cancel",
       "datesConfirm": "Dates will change for: {scope} (active enrollments this school year). Continue?",
       "datesHint": "Expected progress uses these dates when the provider does not send it (DLX). Keystone and USPA send their own.",
-      "datesApplied": "Dates saved for {count, plural, one {# enrollment} other {# enrollments}}."
+      "datesApplied": "Dates saved for {count, plural, one {# enrollment} other {# enrollments}}.",
+      "replaces": "Replaces:",
+      "replacesNone": "No class",
+      "replacesOption": "{subject} ({code}) · {hours} h · from {from}",
+      "replaceApplied": "Done: {count, plural, one {# hour} other {# hours}} a week at the Learning Hub instead of that class.",
+      "replaceConflicts": "These hours were not created because another block was already there: {hours}."
     },
     "exceptions": {
       "title": "Temporary changes",

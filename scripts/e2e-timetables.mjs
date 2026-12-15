@@ -68,6 +68,27 @@ await page.waitForSelector('[data-testid="conc-done"]', { timeout: 30000 });
 const done = await page.locator('[data-testid="conc-done"]').innerText();
 check(/bloques creados/.test(done), `blocks created (${done.split("\n")[0]})`);
 
+// Choosing the replaced class from the student's profile (only the classes of the student's own group are offered).
+{
+  await page.goto(`${base}/es/admin/students`);
+  await page.locator('a', { hasText: "Daniela Martínez" }).first().click();
+  await page.waitForSelector('[data-testid="replaces"]');
+  const sel = page.locator('[data-testid="replaces"]').first();
+  const opts = await sel.locator("option").allInnerTexts();
+  check(opts.some((o) => o.startsWith("Informática")) && !opts.some((o) => o.startsWith("Pensamiento")), "only the classes of the student's group are offered");
+  await sel.selectOption({ label: opts.find((o) => o.startsWith("Informática")) });
+  await page.waitForSelector('[data-testid="replace-applied"]', { timeout: 15000 });
+  check(/horas? a la semana/.test(await page.locator('[data-testid="replace-applied"]').innerText()), "an IHS course replaces a class chosen in the app");
+  await page.reload();
+  check((await page.locator('[data-testid="replaces"]').first().locator("option:checked").innerText()).startsWith("Informática"), "the chosen class is remembered");
+  await page.locator('[data-testid="replaces"]').first().scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${out}/73-replaces-in-profile.png`, fullPage: false });
+  await page.locator('[data-testid="replaces"]').first().selectOption("");
+  await page.waitForSelector('[data-testid="replace-applied"]');
+  await page.reload();
+  check(await page.locator('[data-testid="replaces"]').first().inputValue() === "", "the replacement can be removed");
+}
+
 // Student sees the IHS block instead of the class, and the group's other classes.
 {
   const { page: sp } = await login("renata.lopez@demo.ihs.school");

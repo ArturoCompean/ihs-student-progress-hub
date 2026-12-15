@@ -3,15 +3,15 @@
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { CalendarDays, Plus } from "lucide-react";
-import { addEnrollmentAction, setEnrollmentStatusAction, updateEnrollmentDatesAction, type ActionResult } from "@/app/actions/schedule";
-import type { Enrollment } from "@/lib/queries/schedule";
+import { addEnrollmentAction, setEnrollmentStatusAction, setReplacementAction, updateEnrollmentDatesAction, type ActionResult } from "@/app/actions/schedule";
+import type { Enrollment, GroupSubject } from "@/lib/queries/schedule";
 import { Field, ResultMessage, SubmitButton, inputCls, useFormSubmit } from "./form-bits";
 
 export function EnrollmentsCard({
-  studentId, enrollments, courses, year, today, readOnly,
+  studentId, enrollments, courses, year, today, readOnly, groupSubjects = [],
 }: {
   studentId: string; enrollments: Enrollment[]; courses: { id: string; name: string; provider: string; color: string }[];
-  year: { starts_on: string; ends_on: string }; today: string; readOnly: boolean;
+  year: { starts_on: string; ends_on: string }; today: string; readOnly: boolean; groupSubjects?: GroupSubject[];
 }) {
   const t = useTranslations("schedule");
   const [open, setOpen] = useState(false);
@@ -40,6 +40,22 @@ export function EnrollmentsCard({
                     </button>
                   )}
                 </p>
+                {e.status === "active" && (groupSubjects.length > 0 || e.replaces) && (
+                  <p className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
+                    <span className="text-muted">{t("enrollments.replaces")}</span>
+                    {readOnly ? <b>{e.replaces ?? t("enrollments.replacesNone")}</b> : (
+                      <select data-testid="replaces" aria-label={t("enrollments.replaces")} disabled={statusPending}
+                        value={groupSubjects.find((g) => g.subject === e.replaces)?.key ?? ""}
+                        onChange={(ev) => { const key = ev.target.value || null; start(async () => setStatusResult({ ...(await setReplacementAction({ enrollmentId: e.id, key })), kind: "replace" } as unknown as ActionResult)); }}
+                        className="max-w-full rounded-lg border border-line bg-card px-2 py-1 text-xs">
+                        <option value="">{t("enrollments.replacesNone")}</option>
+                        {groupSubjects.map((g) => (
+                          <option key={g.key} value={g.key}>{t("enrollments.replacesOption", { subject: g.subject, code: g.code.toUpperCase(), hours: g.hours, from: g.from ?? "—" })}</option>
+                        ))}
+                      </select>
+                    )}
+                  </p>
+                )}
                 {editing === e.id && <DatesForm e={e} onDone={(r) => { setStatusResult(r); if (r.ok) setEditing(null); }} onCancel={() => setEditing(null)} />}
               </div>
               {readOnly ? (
@@ -60,7 +76,12 @@ export function EnrollmentsCard({
         </ul>
       )}
       {statusResult && !statusResult.ok && <div className="px-5 pb-3"><ResultMessage result={statusResult} /></div>}
-      {statusResult?.ok && statusResult.count !== undefined && <p role="status" data-testid="dates-applied" className="mx-5 mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300">{t("enrollments.datesApplied", { count: statusResult.count })}</p>}
+      {statusResult?.ok && (statusResult as { kind?: string }).kind === "replace" && (
+        <p role="status" data-testid="replace-applied" className={`mx-5 mb-3 rounded-lg px-3 py-2 text-sm ring-1 ${statusResult.message ? "bg-amber-50 text-amber-800 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300" : "bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300"}`}>
+          {t("enrollments.replaceApplied", { count: statusResult.count ?? 0 })}{statusResult.message ? ` ${t("enrollments.replaceConflicts", { hours: statusResult.message })}` : ""}
+        </p>
+      )}
+      {statusResult?.ok && (statusResult as { kind?: string }).kind !== "replace" && statusResult.count !== undefined && <p role="status" data-testid="dates-applied" className="mx-5 mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300">{t("enrollments.datesApplied", { count: statusResult.count })}</p>}
       {!readOnly && (
         <div className="border-t border-line px-5 py-3">
           {!open ? (

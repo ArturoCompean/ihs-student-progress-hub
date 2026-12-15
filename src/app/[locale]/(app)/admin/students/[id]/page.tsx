@@ -62,7 +62,7 @@ export default async function StudentProfile({ params }: { params: Promise<{ loc
         <div className="no-print grid grid-cols-1 gap-6 lg:grid-cols-2">
           <Card>
             <CardHeader title={t("schedule.enrollments.title")} />
-            <EnrollmentsCard studentId={student.id} enrollments={data.enrollments} courses={data.courses} year={data.year} today={today} readOnly={readOnly} />
+            <EnrollmentsCard studentId={student.id} enrollments={data.enrollments} courses={data.courses} year={data.year} today={today} readOnly={readOnly} groupSubjects={data.groupSubjects} />
           </Card>
           <Card>
             <CardHeader title={t("schedule.exceptions.title")} subtitle={t("schedule.exceptions.subtitle")} />
