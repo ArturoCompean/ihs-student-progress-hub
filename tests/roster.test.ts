@@ -21,6 +21,17 @@ describe("roster columns", () => {
     expect(c.parents.map((p) => p.slot)).toEqual(["tutor1", "tutor2"]);
     expect(checkRosterColumns(guessRosterColumns(["Nombre", "Grupo"]))).toEqual(["needCode", "needName", "needGrade"]);
   });
+  it("reads one combined 'madre, padre o tutor' contact as a guardian", () => {
+    const c = guessRosterColumns(["Matrícula", "Nombre(s)", "Apellidos", "Correo del alumno", "Grado", "Grupo",
+      "Nombre de madre, padre o tutor", "Correo de madre, padre o tutor", "Teléfono de madre, padre o tutor"]);
+    expect(c.parents).toEqual([{ slot: "tutor1", relationship: "guardian", name: "Nombre de madre, padre o tutor", email: "Correo de madre, padre o tutor", phone: "Teléfono de madre, padre o tutor" }]);
+    const rows = readRosterRows([{ "Matrícula": "A123456", "Nombre(s)": "Ana", Apellidos: "Ruiz", Grado: 8, Grupo: "A", "Nombre de madre, padre o tutor": "Rosa Ruiz",
+      "Correo de madre, padre o tutor": "rosa@x.mx", "Teléfono de madre, padre o tutor": 8112345678 }], c);
+    expect(rows[0].parents[0]).toMatchObject({ phone: "8112345678", relationship: "guardian", first: "Rosa", last: "Ruiz" });
+    const plan = planRoster(rows, { grades, groups: [], students: [], parents: [], profiles: [], links: [] });
+    expect(plan.rows[0]).toMatchObject({ action: "create", newGrade: 8, newGroup: "8° grado A" });
+    expect(plan.summary.newGrades).toEqual(["8° grado"]);
+  });
   it("resolves grades written many ways", () => {
     for (const g of ["10", "10°", "10th", "10th Grade", "10° grado", "Décimo", "sophomore"]) expect(resolveGrade(g, grades)).toBe("g10");
     expect(resolveGrade("Kinder", grades)).toBeNull();

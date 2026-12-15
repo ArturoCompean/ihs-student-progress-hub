@@ -23,6 +23,9 @@ const SYN: Record<RosterField, string[]> = {
 const PARENT_WORD = /\b(padre|papa|madre|mama|tutor|tutora|parent|guardian|father|mother|familia|responsable)\b/;
 
 function who(h: string): { slot: string; relationship: Relationship } {
+  // "Nombre de madre, padre o tutor": one column for whoever is the contact.
+  const roles = [/\b(madre|mama|mother)\b/, /\b(padre|papa|father)\b/, /\b(tutor|tutora|guardian)\b/].filter((r) => r.test(h)).length;
+  if (roles > 1) return { slot: "tutor1", relationship: "guardian" };
   if (/\b(madre|mama|mother)\b/.test(h)) return { slot: "madre", relationship: "mother" };
   if (/\b(padre|papa|father)\b/.test(h) && !/\bpadre o tutor|padre tutor\b/.test(h)) return { slot: "padre", relationship: "father" };
   const n = h.match(/\b([12])\b/);
@@ -83,7 +86,7 @@ export function rosterSheetScore(s: { headers: string[]; rows: unknown[] }) {
 export type RowError =
   | "missing_code" | "bad_code" | "missing_name" | "missing_grade" | "unknown_grade" | "bad_email" | "bad_parent_email"
   | "duplicate_code" | "email_in_use" | "parent_email_in_use" | "parent_same_as_student";
-export type RowWarning = "parent_without_email" | "new_group" | "no_parents";
+export type RowWarning = "parent_without_email" | "new_group" | "no_parents" | "new_grade";
 
 export type RosterParent = { first: string; last: string; email: string | null; phone: string | null; relationship: Relationship };
 export type RosterRow = {
@@ -124,7 +127,7 @@ export function readRosterRows(rows: Record<string, unknown>[], c: RosterColumns
       let pf = str(p.first && r[p.first]);
       let pl = str(p.last && r[p.last]);
       if (!pf && p.name) ({ first: pf, last: pl } = splitPersonName(str(r[p.name])));
-      const phone = str(p.phone && r[p.phone]) || null;
+      const phone = str(p.phone && r[p.phone]).replace(/\.0+$/, "") || null;
       if (!email && !pf) continue;
       if (!email) { warnings.push("parent_without_email"); continue; }
       if (!EMAIL.test(email)) { errors.push("bad_parent_email"); continue; }
@@ -145,15 +148,25 @@ const ORDINALS: Record<string, number> = {
 };
 export type GradeRef = { id: string; name_es: string; name_en: string; sort_order: number };
 
+/** The grade number written in a cell: "10", "10°", "10th Grade", "Décimo" → 10. */
+export function gradeNumber(raw: string): number | null {
+  const n = normText(raw);
+  const num = n.match(/\d{1,2}/)?.[0];
+  const value = num ? Number(num) : Object.entries(ORDINALS).find(([w]) => n.split(" ").includes(w))?.[1];
+  return value && value >= 1 && value <= 12 ? value : null;
+}
+
 /** "10", "10°", "10th", "10th Grade", "Décimo", "10° grado" → the grade with that number. */
 export function resolveGrade(raw: string, grades: GradeRef[]): string | null {
   const n = normText(raw);
   const exact = grades.find((g) => normText(g.name_es) === n || normText(g.name_en) === n);
   if (exact) return exact.id;
-  const num = n.match(/\d{1,2}/)?.[0];
-  const value = num ? Number(num) : Object.entries(ORDINALS).find(([w]) => n.split(" ").includes(w))?.[1];
+  const value = gradeNumber(raw);
   return value ? grades.find((g) => g.sort_order === value)?.id ?? null : null;
 }
+
+/** Catalog names for a grade the school does not have yet (e.g. 8th grade students in the Learning Hub). */
+export const newGradeNames = (n: number) => ({ name_es: `${n}° grado`, name_en: `${n}${n === 1 ? "st" : n === 2 ? "nd" : n === 3 ? "rd" : "th"} Grade` });
 
 // ───────────── Plan ─────────────
 export type Snapshot = {
@@ -168,12 +181,14 @@ export type Snapshot = {
 export type PlannedParent = RosterParent & { email: string; parent_id: string | null; profile_id: string | null; newAccount: boolean; newLink: boolean };
 export type PlannedRow = Omit<RosterRow, "parents"> & {
   action: "create" | "update" | "unchanged" | "error";
+  /** Grade number to add to the catalog when the school has none with that number yet. */
+  newGrade: number | null;
   student_id: string | null; grade_id: string | null; group_id: string | null; newGroup: string | null;
   changes: ("name" | "email" | "grade" | "group")[]; newAccount: boolean; parents: PlannedParent[];
 };
 export type RosterSummary = {
   rows: number; create: number; update: number; unchanged: number; errors: number;
-  newParents: number; newLinks: number; newAccounts: number; newGroups: string[];
+  newParents: number; newLinks: number; newAccounts: number; newGroups: string[]; newGrades: string[];
 };
 
 export function planRoster(rows: RosterRow[], snap: Snapshot): { rows: PlannedRow[]; summary: RosterSummary } {
@@ -186,6 +201,7 @@ export function planRoster(rows: RosterRow[], snap: Snapshot): { rows: PlannedRo
   const counts = new Map<string, number>();
   for (const r of rows) if (r.code) counts.set(r.code.toLowerCase(), (counts.get(r.code.toLowerCase()) ?? 0) + 1);
   const newGroups = new Set<string>();
+  const newGrades = new Set<string>();
   const newParentEmails = new Set<string>();
   let newLinks = 0;
   let newAccounts = 0;
@@ -195,7 +211,9 @@ export function planRoster(rows: RosterRow[], snap: Snapshot): { rows: PlannedRo
     const warnings = [...r.warnings];
     if (r.code && (counts.get(r.code.toLowerCase()) ?? 0) > 1) errors.push("duplicate_code");
     const grade_id = r.gradeRaw ? resolveGrade(r.gradeRaw, snap.grades) : null;
-    if (r.gradeRaw && !grade_id) errors.push("unknown_grade");
+    const newGrade = r.gradeRaw && !grade_id ? gradeNumber(r.gradeRaw) : null;
+    if (r.gradeRaw && !grade_id && !newGrade) errors.push("unknown_grade");
+    if (newGrade) warnings.push("new_grade");
     const existing = r.code ? byCode.get(r.code.toLowerCase()) : undefined;
     // The student's e-mail must not belong to someone else's account.
     if (r.email) {
@@ -204,11 +222,10 @@ export function planRoster(rows: RosterRow[], snap: Snapshot): { rows: PlannedRo
     }
     let group_id: string | null = null;
     let newGroup: string | null = null;
-    if (grade_id && r.groupRaw) {
-      group_id = groups.get(groupKey(grade_id, r.groupRaw)) ?? null;
+    if ((grade_id || newGrade) && r.groupRaw) {
+      group_id = grade_id ? groups.get(groupKey(grade_id, r.groupRaw)) ?? null : null;
       if (!group_id) {
-        const g = snap.grades.find((x) => x.id === grade_id)!;
-        newGroup = `${g.name_es} ${r.groupRaw}`;
+        newGroup = `${grade_id ? snap.grades.find((x) => x.id === grade_id)!.name_es : newGradeNames(newGrade!).name_es} ${r.groupRaw}`;
         warnings.push("new_group");
       }
     }
@@ -222,18 +239,19 @@ export function planRoster(rows: RosterRow[], snap: Snapshot): { rows: PlannedRo
       parents.push({ ...p, email, parent_id: par?.id ?? null, profile_id: par?.profile_id ?? prof?.id ?? null, newAccount: !(par?.profile_id ?? prof?.id), newLink });
     }
     if (!r.parents.length && !warnings.includes("parent_without_email")) warnings.push("no_parents");
-    const base = { ...r, errors, warnings, student_id: existing?.id ?? null, grade_id, group_id, newGroup, parents };
+    const base = { ...r, errors, warnings, student_id: existing?.id ?? null, grade_id, newGrade, group_id, newGroup, parents };
     if (errors.length) return { ...base, action: "error", changes: [], newAccount: false };
 
     const changes: PlannedRow["changes"] = [];
     if (existing) {
       if (existing.first_name !== r.first || existing.last_name !== r.last) changes.push("name");
       if (r.email && (existing.email ?? "") !== r.email) changes.push("email");
-      if (existing.grade_id !== grade_id) changes.push("grade");
+      if (newGrade || existing.grade_id !== grade_id) changes.push("grade");
       if (r.groupRaw && (newGroup || existing.group_id !== group_id)) changes.push("group");
     }
     const newAccount = !existing?.profile_id;
     if (newGroup) newGroups.add(newGroup);
+    if (newGrade) newGrades.add(newGradeNames(newGrade).name_es);
     for (const p of parents) {
       if (p.newAccount && !newParentEmails.has(p.email)) { newParentEmails.add(p.email); newAccounts++; }
       if (p.newLink) newLinks++;
@@ -253,7 +271,7 @@ export function planRoster(rows: RosterRow[], snap: Snapshot): { rows: PlannedRo
       unchanged: planned.filter((r) => r.action === "unchanged").length,
       errors: planned.filter((r) => r.action === "error").length,
       newParents: newParentEmails.size - [...newParentEmails].filter((e) => parentByEmail.has(e)).length,
-      newLinks, newAccounts, newGroups: [...newGroups],
+      newLinks, newAccounts, newGroups: [...newGroups], newGrades: [...newGrades],
     },
   };
 }

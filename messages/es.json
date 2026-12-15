@@ -778,7 +778,8 @@
     },
     "rowWarnings": {
       "parent_without_email": "Hay un padre sin correo: no se le crea cuenta.",
-      "no_parents": "Sin padres en el archivo."
+      "no_parents": "Sin padres en el archivo.",
+      "new_grade": "Grado nuevo"
     },
     "confirm": "Se guardarán los cambios y se crearán {accounts} cuentas con contraseña temporal. ¿Continuar?",
     "commit": "Importar {count} alumnos",
@@ -811,7 +812,8 @@
       },
       "noParents": "No tiene padres ligados.",
       "error": "No se pudo generar la contraseña."
-    }
+    },
+    "newGrades": "Grados nuevos que se agregarán: {list}"
   },
   "family": {
     "progressTitle": "Avance por materia",

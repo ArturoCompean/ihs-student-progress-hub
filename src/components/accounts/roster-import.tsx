@@ -103,6 +103,7 @@ export function RosterImport() {
               </div>
             ))}
           </dl>
+          {preview.summary.newGrades.length > 0 && <p className="text-xs text-muted" data-testid="new-grades">{t("newGrades", { list: preview.summary.newGrades.join(", ") })}</p>}
           {preview.summary.newGroups.length > 0 && <p className="text-xs text-muted">{t("newGroups", { list: preview.summary.newGroups.join(", ") })}</p>}
           <div className="flex flex-wrap gap-1" role="tablist">
             {FILTERS.map((f) => (
@@ -142,7 +143,7 @@ export function RosterImport() {
                       {r.changes.length > 0 && <p className="mt-1 text-muted">{r.changes.map((c) => t(`changes.${c}`)).join(", ")}</p>}
                       {r.newAccount && r.action !== "error" && <p className="mt-1 text-emerald-700 dark:text-emerald-300">{t("newAccount")}</p>}
                       {r.errors.map((e) => <p key={e} className="mt-1 text-rose-700 dark:text-rose-300">{t(`rowErrors.${e}`)}</p>)}
-                      {r.warnings.filter((w) => w !== "new_group").map((w) => <p key={w} className="mt-1 text-amber-700 dark:text-amber-300">{t(`rowWarnings.${w}`)}</p>)}
+                      {r.warnings.filter((w) => w !== "new_group" && w !== "new_grade").map((w) => <p key={w} className="mt-1 text-amber-700 dark:text-amber-300">{t(`rowWarnings.${w}`)}</p>)}
                     </td>
                   </tr>
                 ))}

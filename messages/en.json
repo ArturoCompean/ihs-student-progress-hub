@@ -778,7 +778,8 @@
     },
     "rowWarnings": {
       "parent_without_email": "A parent has no e-mail: no account is created for them.",
-      "no_parents": "No parents in the file."
+      "no_parents": "No parents in the file.",
+      "new_grade": "New grade"
     },
     "confirm": "Changes will be saved and {accounts} accounts with a temporary password will be created. Continue?",
     "commit": "Import {count} students",
@@ -811,7 +812,8 @@
       },
       "noParents": "No linked parents.",
       "error": "The password could not be issued."
-    }
+    },
+    "newGrades": "New grades to be added: {list}"
   },
   "family": {
     "progressTitle": "Progress by course",

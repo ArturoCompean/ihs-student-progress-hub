@@ -8,14 +8,14 @@ import { withUser, type Tx } from "@/lib/db";
 import { MAX_FILE_BYTES, ParseError, parseReport } from "@/lib/import/parse";
 import { createAuthUser, deleteAuthUsers, flagTemporaryPassword, generateTempPassword, setAuthPassword, studentLoginEmail } from "@/lib/auth/accounts";
 import {
-  checkRosterColumns, guessRosterColumns, planRoster, readRosterRows, rosterSheetScore,
+  checkRosterColumns, guessRosterColumns, newGradeNames, planRoster, readRosterRows, rosterSheetScore,
   type PlannedRow, type RosterColumns, type RosterProblem, type RosterSummary, type Snapshot,
 } from "@/lib/roster/roster";
 
 /** One printed access card. The password exists only in this response; it is stored hashed. */
 export type Credential = { kind: "student" | "parent"; name: string; login: string; password: string; detail: string };
 
-export type PreviewRow = Pick<PlannedRow, "row" | "code" | "first" | "last" | "email" | "groupRaw" | "action" | "changes" | "errors" | "warnings" | "newAccount" | "newGroup"> & {
+export type PreviewRow = Pick<PlannedRow, "row" | "code" | "first" | "last" | "email" | "groupRaw" | "action" | "changes" | "errors" | "warnings" | "newAccount" | "newGroup" | "newGrade"> & {
   grade: string | null; parents: { email: string; name: string; newAccount: boolean; newLink: boolean }[];
 };
 export type RosterResult =
@@ -76,7 +76,7 @@ export async function previewRosterAction(form: FormData): Promise<RosterResult>
     ok: true, stage: "preview", fileName: p.f.file.name, sheet: p.f.sheet.sheetName, columns: p.columns, summary: p.summary,
     rows: p.rows.map((r) => ({
       row: r.row, code: r.code, first: r.first, last: r.last, email: r.email, groupRaw: r.groupRaw, action: r.action, changes: r.changes,
-      errors: r.errors, warnings: r.warnings, newAccount: r.newAccount, newGroup: r.newGroup, grade: r.grade_id ? gradeName.get(r.grade_id) ?? null : r.gradeRaw || null,
+      errors: r.errors, warnings: r.warnings, newAccount: r.newAccount, newGroup: r.newGroup, newGrade: r.newGrade, grade: r.grade_id ? gradeName.get(r.grade_id) ?? null : r.newGrade ? newGradeNames(r.newGrade).name_es : r.gradeRaw || null,
       parents: r.parents.map((x) => ({ email: x.email, name: `${x.first} ${x.last}`.trim(), newAccount: x.newAccount, newLink: x.newLink })),
     })),
   };
@@ -94,6 +94,7 @@ export async function commitRosterAction(form: FormData): Promise<RosterResult> 
   const rows = p.rows.filter((r) => r.action !== "error");
   if (!rows.length) return { ok: false, error: "nothingToDo" };
   const gradeName = new Map(p.snap.grades.map((g) => [g.id, g.name_es]));
+  const gradeLabel = (r: PlannedRow) => (r.grade_id ? gradeName.get(r.grade_id) : r.newGrade ? newGradeNames(r.newGrade).name_es : "") ?? "";
   const takenEmails = new Set(p.snap.profiles.map((x) => x.email));
 
   // 1. Sign-in accounts (outside the database transaction: Supabase Auth is a separate service).
@@ -119,7 +120,7 @@ export async function commitRosterAction(form: FormData): Promise<RosterResult> 
       created.push(id);
       takenEmails.add(email);
       studentAccount.set(r.row, { id, login: r.code, email });
-      credentials.push({ kind: "student", name, login: r.code, password, detail: `${gradeName.get(r.grade_id!) ?? ""} ${r.groupRaw ?? ""}`.trim() });
+      credentials.push({ kind: "student", name, login: r.code, password, detail: `${gradeLabel(r)} ${r.groupRaw ?? ""}`.trim() });
     }
     for (const r of rows) {
       for (const par of r.parents) {
@@ -154,6 +155,15 @@ export async function commitRosterAction(form: FormData): Promise<RosterResult> 
         }
         return groupIds.get(k)!;
       };
+      // Grades the catalog does not have yet (e.g. 8th grade).
+      const gradeIds = new Map<number, string>();
+      for (const n of [...new Set(rows.map((r) => r.newGrade).filter((n): n is number => n !== null))]) {
+        const names = newGradeNames(n);
+        const [g] = await tx<{ id: string }[]>`insert into grades (name_es, name_en, sort_order) values (${names.name_es}, ${names.name_en}, ${n})
+          on conflict (sort_order) do update set sort_order = excluded.sort_order returning id`;
+        gradeIds.set(n, g.id);
+      }
+      for (const r of rows) if (!r.grade_id && r.newGrade) r.grade_id = gradeIds.get(r.newGrade)!;
       const profilesToInsert = (role: "student" | "parent", id: string, name: string, email: string) => tx`
         insert into profiles (id, role, full_name, email, preferred_locale, must_change_password) values (${id}, ${role}, ${name}, ${email}, 'es', true)`;
       const studentIds = new Map<number, string>();
