@@ -37,7 +37,7 @@ Cuentas demo (contraseña `Demo1234!`): `admin@demo.ihs.school`, `direccion@demo
 ## Correr en Supabase
 
 1. Crea un proyecto en Supabase (región más cercana: `us-east` o `us-west`).
-2. Ejecuta `supabase/migrations/*.sql` en orden (SQL Editor o `supabase db push`). **No** ejecutes `00_local_auth_stub.sql`.
+2. Ejecuta `supabase/migrations/*.sql` en orden (`supabase db push`), o en el SQL Editor pega una vez cada archivo de `supabase/install/` en orden: `1-estructura.sql`, `2-permisos-y-catalogo.sql` (incluye el catálogo base real y el bucket privado) y `3-crear-admin.sql`. Se regeneran con `scripts/build-install-sql.sh`. **No** ejecutes `00_local_auth_stub.sql`.
 3. Para demo, ejecuta `supabase/seed.sql`.
 4. En Storage crea un bucket **privado** llamado `provider-reports` (archivos originales de los proveedores).
 5. En Vercel define `DATABASE_URL` (Transaction pooler), `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` (solo servidor, para guardar y descargar los reportes y para crear las cuentas de alumnos y padres). Opcional: `NEXT_PUBLIC_APP_URL` (dirección que se imprime en las hojas de acceso) y `STUDENT_LOGIN_DOMAIN` (dominio interno para alumnos sin correo; por defecto `alumnos.ihs-hub.local`).
