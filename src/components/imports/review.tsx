@@ -156,6 +156,7 @@ function RowItem({ row: r, reportId, students, courses, pending, run }: {
   run: (fn: () => Promise<ImportResult>) => void;
 }) {
   const t = useTranslations("imports");
+  const [changing, setChanging] = useState<"student" | "course" | null>(null);
   const d = r.data;
   const ignored = r.match_status === "ignored";
   const ok = r.match_status === "matched";
@@ -174,10 +175,17 @@ function RowItem({ row: r, reportId, students, courses, pending, run }: {
         <p className="truncate text-xs text-muted" title={courseLabel}>{courseLabel || "—"}{d.assignment_title ? ` · ${String(d.assignment_title)}` : ""}</p>
       </div>
       <div className="min-w-0 space-y-1.5 text-sm">
-        {r.student_id ? <p className="flex items-center gap-1.5 truncate"><CircleCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" />{r.student}</p>
-          : needStudent && !ignored ? <Resolver kind="student" options={students} suggested={d._suggest?.student_id} disabled={pending}
-              onPick={(id) => run(() => resolveRowAction(reportId, r.id, "student", id))} /> : null}
-        {r.course_id ? <CourseChip name={r.course ?? ""} color={r.course_color ?? "#64748b"} />
+        {r.student_id && changing !== "student" ? (
+          <p className="flex items-center gap-1.5 truncate"><CircleCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" /><span className="truncate">{r.student}</span>
+            {!ignored && <button type="button" data-testid="change-student" onClick={() => setChanging("student")} className="ml-1 shrink-0 text-[11px] font-semibold text-brand-700 hover:underline dark:text-brand-300">{t("validate.change")}</button>}
+          </p>
+        ) : (needStudent || changing === "student") && !ignored ? <Resolver kind="student" options={students} suggested={changing ? undefined : d._suggest?.student_id} disabled={pending}
+              onCancel={changing === "student" ? () => setChanging(null) : undefined}
+              onPick={(id) => { setChanging(null); run(() => resolveRowAction(reportId, r.id, "student", id)); }} /> : null}
+        {r.course_id && changing !== "course" ? <span className="flex items-center gap-1.5"><CourseChip name={r.course ?? ""} color={r.course_color ?? "#64748b"} />
+            {!ignored && <button type="button" data-testid="change-course" onClick={() => setChanging("course")} className="shrink-0 text-[11px] font-semibold text-brand-700 hover:underline dark:text-brand-300">{t("validate.change")}</button>}</span>
+          : changing === "course" && !ignored ? <Resolver kind="course" options={courses} disabled={pending} onCancel={() => setChanging(null)}
+              onPick={(id) => { setChanging(null); run(() => resolveRowAction(reportId, r.id, "course", id)); }} />
           : needCourse && !ignored ? (
             <div className="space-y-1">
               <Resolver kind="course" options={courses} suggested={d._suggest?.course_id} disabled={pending}
@@ -234,7 +242,7 @@ function RowItem({ row: r, reportId, students, courses, pending, run }: {
   );
 }
 
-function Resolver({ kind, options, suggested, disabled, onPick }: { kind: "student" | "course"; options: Option[]; suggested?: string; disabled: boolean; onPick: (id: string) => void }) {
+function Resolver({ kind, options, suggested, disabled, onPick, onCancel }: { kind: "student" | "course"; options: Option[]; suggested?: string; disabled: boolean; onPick: (id: string) => void; onCancel?: () => void }) {
   const t = useTranslations("imports.validate");
   const [value, setValue] = useState(suggested ?? "");
   return (
@@ -247,6 +255,7 @@ function Resolver({ kind, options, suggested, disabled, onPick }: { kind: "stude
         <button type="button" disabled={disabled || !value} onClick={() => onPick(value)} className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand-700 px-2.5 text-xs font-semibold text-white disabled:opacity-50">
           <Link2 className="h-3.5 w-3.5" /> {t("link")}
         </button>
+        {onCancel && <button type="button" onClick={onCancel} className="shrink-0 rounded-lg px-2 text-xs font-semibold text-muted hover:bg-surface">{t("cancel")}</button>}
       </div>
       {suggested && <p className="text-[11px] text-muted">★ {t("suggested")} · {t("remember")}</p>}
     </div>

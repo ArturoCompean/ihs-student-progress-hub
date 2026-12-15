@@ -198,3 +198,55 @@ describe("progress from activity counts", () => {
       .toMatchObject({ progress_pct: 60 });
   });
 });
+
+describe("student suggestions never pre-select a wrong person", () => {
+  const people = [
+    { id: "x", first_name: "Xaviera", last_name: "Torres De La Peña" },
+    { id: "r", first_name: "Rainer", last_name: "Vallone" },
+    { id: "m", first_name: "Mercedes", last_name: "Kerschner" },
+    { id: "a1", first_name: "Ana", last_name: "López" },
+    { id: "a2", first_name: "Ana", last_name: "López Ruiz" },
+  ];
+  it("matches full or truncated names word by word", async () => {
+    const { suggestStudent } = await import("../src/lib/import/match");
+    expect(suggestStudent("Rainer Anthony Vallone", people)?.id).toBe("r");
+    expect(suggestStudent("Kers, Me", people)?.id).toBe("m");
+    expect(suggestStudent("Ana López", people)).toBeNull(); // two fit: no guess
+    expect(suggestStudent("Juan Pérez", people)).toBeNull();
+  });
+});
+
+describe("semester parts A and B", () => {
+  it("detects the part from Keystone codes and names", async () => {
+    const { coursePart } = await import("../src/lib/import/match");
+    expect(coursePart("MA307AYNA01")).toBe("A");
+    expect(coursePart("MTH307BDE2 Practical Math")).toBe("B");
+    expect(coursePart(null, "Biology Part B")).toBe("B");
+    expect(coursePart("KEY-103", "Biology")).toBe("");
+  });
+  it("never matches part B to the part A course", () => {
+    const cat: Catalog = {
+      students: [{ id: "s", student_code: "1", email: null, first_name: "Ana", last_name: "Ruiz" }],
+      courses: [{ id: "a", provider_course_code: "MA307AYNA01", name_en: "MTH307ADE2 Practical Math", name_es: "MTH307ADE2 Practical Math" }],
+      enrollments: [], studentIdentities: new Map(), courseIdentities: new Map(),
+    };
+    const row = (code: string, name: string) => ({ data: { student_external_id: "1", course_code: code, course_name: name, progress_pct: 50 }, issues: [] });
+    const [a, b] = matchRows([row("MA307AYNA01", "MTH307ADE2 Practical Math"), row("MA307BYNA01", "MTH307BDE2 Practical Math")], cat);
+    expect(a.course_id).toBe("a");
+    expect(b.course_id ?? null).toBeNull();
+    expect(b.issues).toContain("course_unmatched");
+    expect(b.suggestion?.course_id ?? null).toBeNull();
+  });
+});
+
+describe("semester part vs generic course", () => {
+  it("a row with a part still matches a course created without one", () => {
+    const cat: Catalog = {
+      students: [{ id: "s", student_code: "1", email: null, first_name: "Ana", last_name: "Ruiz" }],
+      courses: [{ id: "g", provider_course_code: "USP-108", name_en: "Algebra II", name_es: "Álgebra II" }],
+      enrollments: [], studentIdentities: new Map(), courseIdentities: new Map(),
+    };
+    const [m] = matchRows([{ data: { student_external_id: "1", course_name: "Algebra II A", progress_pct: 10 }, issues: [] }], cat);
+    expect(m.course_id).toBe("g");
+  });
+});

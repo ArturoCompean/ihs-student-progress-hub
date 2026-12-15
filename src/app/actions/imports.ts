@@ -219,6 +219,20 @@ export async function ignoreCourseRowsAction(reportId: string, rowId: string): P
   return r as ImportResult;
 }
 
+/** Forgets a saved "this provider ID / name is this student (or course)" link, e.g. one linked to the wrong person. */
+export async function deleteIdentityAction(identityId: string): Promise<ImportResult> {
+  if (!uuid.safeParse(identityId).success) return { ok: false, error: "invalid" };
+  const r = await asAdmin(async (tx) => {
+    await tx`delete from external_identities where id = ${identityId}`;
+    // Reports still under review are matched again without that link.
+    const open = await tx<{ id: string }[]>`select id from provider_reports where status = 'validated'`;
+    for (const o of open) await validateReport(tx, o.id);
+    return { ok: true as const };
+  });
+  refresh();
+  return r as ImportResult;
+}
+
 export async function discardReportAction(reportId: string): Promise<ImportResult> {
   if (!uuid.safeParse(reportId).success) return { ok: false, error: "invalid" };
   const r = await asAdmin(async (tx) => {

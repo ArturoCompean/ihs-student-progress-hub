@@ -19,7 +19,8 @@ export default async function ImportsPage({ params }: { params: Promise<{ locale
 
   return (
     <>
-      <PageHeader title={t("title")} subtitle={t("subtitle")} />
+      <PageHeader title={t("title")} subtitle={t("subtitle")}
+        action={<Link href="/admin/imports/links" data-testid="saved-links" className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-card px-3 py-2 text-xs font-semibold shadow-sm hover:bg-surface">{t("links.open")}</Link>} />
       <div className="grid gap-6">
         <Card>
           <CardHeader title={t("new.title")} subtitle={t("new.subtitle")} />

@@ -1,7 +1,7 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentProfile } from "@/lib/auth/session";
-import { BrandMark } from "@/components/brand";
+import { BrandLogo } from "@/components/brand";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ChangePasswordForm } from "@/components/change-password-form";
 import { signOutAction } from "@/app/actions/auth";
@@ -17,9 +17,9 @@ export default async function ChangePasswordPage({ params }: { params: Promise<{
   return (
     <main className="flex min-h-dvh flex-col px-6 py-8 sm:px-12">
       <div className="flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <BrandMark className="h-9 w-9" />
-          <span className="font-display font-bold">IHS Hub</span>
+        <div>
+          <BrandLogo className="w-36 dark:hidden" />
+          <BrandLogo onDark className="hidden w-36 dark:block" />
         </div>
         <LanguageSwitcher current={locale} />
       </div>

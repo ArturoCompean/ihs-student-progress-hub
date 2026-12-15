@@ -2,8 +2,8 @@
 
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { Plus } from "lucide-react";
-import { addEnrollmentAction, setEnrollmentStatusAction, type ActionResult } from "@/app/actions/schedule";
+import { CalendarDays, Plus } from "lucide-react";
+import { addEnrollmentAction, setEnrollmentStatusAction, updateEnrollmentDatesAction, type ActionResult } from "@/app/actions/schedule";
 import type { Enrollment } from "@/lib/queries/schedule";
 import { Field, ResultMessage, SubmitButton, inputCls, useFormSubmit } from "./form-bits";
 
@@ -18,6 +18,7 @@ export function EnrollmentsCard({
   const { result, pending, onSubmit } = useFormSubmit(addEnrollmentAction);
   const [statusPending, start] = useTransition();
   const [statusResult, setStatusResult] = useState<ActionResult | null>(null);
+  const [editing, setEditing] = useState<string | null>(null);
 
   return (
     <div>
@@ -33,7 +34,13 @@ export function EnrollmentsCard({
                 <p className={`text-xs ${e.status === "active" && e.weekly_blocks === 0 ? "font-semibold text-amber-700 dark:text-amber-300" : "text-muted"}`}>
                   {e.status === "active" && e.weekly_blocks === 0 ? t("noSchedule") : t("blocksPerWeek", { count: e.weekly_blocks })}
                   {" · "}{e.start_date} → {e.target_end_date}
+                  {!readOnly && editing !== e.id && (
+                    <button type="button" data-testid="edit-dates" onClick={() => setEditing(e.id)} className="ml-2 inline-flex items-center gap-1 font-semibold text-brand-600 hover:underline dark:text-brand-300">
+                      <CalendarDays className="h-3 w-3" /> {t("enrollments.editDates")}
+                    </button>
+                  )}
                 </p>
+                {editing === e.id && <DatesForm e={e} onDone={(r) => { setStatusResult(r); if (r.ok) setEditing(null); }} onCancel={() => setEditing(null)} />}
               </div>
               {readOnly ? (
                 <span className="text-xs text-muted">{t(`enrollments.statuses.${e.status}`)}</span>
@@ -53,6 +60,7 @@ export function EnrollmentsCard({
         </ul>
       )}
       {statusResult && !statusResult.ok && <div className="px-5 pb-3"><ResultMessage result={statusResult} /></div>}
+      {statusResult?.ok && statusResult.count !== undefined && <p role="status" data-testid="dates-applied" className="mx-5 mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-700 ring-1 ring-emerald-600/20 dark:bg-emerald-500/10 dark:text-emerald-300">{t("enrollments.datesApplied", { count: statusResult.count })}</p>}
       {!readOnly && (
         <div className="border-t border-line px-5 py-3">
           {!open ? (
@@ -76,5 +84,39 @@ export function EnrollmentsCard({
         </div>
       )}
     </div>
+  );
+}
+
+function DatesForm({ e, onDone, onCancel }: { e: Enrollment; onDone: (r: ActionResult) => void; onCancel: () => void }) {
+  const t = useTranslations("schedule.enrollments");
+  const [start, setStart] = useState(e.start_date);
+  const [end, setEnd] = useState(e.target_end_date);
+  const [scope, setScope] = useState<"one" | "course" | "provider">("one");
+  const [pending, run] = useTransition();
+  return (
+    <form className="mt-2 space-y-2 rounded-lg bg-surface p-3" data-testid="dates-form" onSubmit={(ev) => {
+      ev.preventDefault();
+      if (scope !== "one" && !confirm(t("datesConfirm", { scope: t(`scopes.${scope}`, { course: e.course, provider: e.provider }) }))) return;
+      run(async () => onDone(await updateEnrollmentDatesAction({ enrollmentId: e.id, startDate: start, targetEndDate: end, scope })));
+    }}>
+      <div className="grid grid-cols-2 gap-2">
+        <Field label={t("start")}><input type="date" value={start} onChange={(x) => setStart(x.target.value)} name="startDate" className={inputCls} required /></Field>
+        <Field label={t("end")}><input type="date" value={end} onChange={(x) => setEnd(x.target.value)} name="targetEndDate" className={inputCls} required /></Field>
+      </div>
+      <fieldset className="space-y-1 text-xs">
+        <legend className="mb-1 font-medium text-muted">{t("applyTo")}</legend>
+        {(["one", "course", "provider"] as const).map((k) => (
+          <label key={k} className="flex items-center gap-2">
+            <input type="radio" name="scope" value={k} checked={scope === k} onChange={() => setScope(k)} />
+            {t(`scopes.${k}`, { course: e.course, provider: e.provider })}
+          </label>
+        ))}
+      </fieldset>
+      <div className="flex gap-2">
+        <button type="submit" disabled={pending} data-testid="save-dates" className="rounded-lg bg-brand-700 px-3 py-1.5 text-xs font-semibold text-white disabled:opacity-50">{t("saveDates")}</button>
+        <button type="button" onClick={onCancel} className="rounded-lg px-3 py-1.5 text-xs font-semibold text-muted hover:bg-card">{t("cancel")}</button>
+      </div>
+      <p className="text-[11px] text-muted">{t("datesHint")}</p>
+    </form>
   );
 }

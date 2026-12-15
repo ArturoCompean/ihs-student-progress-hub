@@ -56,6 +56,30 @@ check(await stat(page, "Ignoradas") >= 1, "Keystone: extension rows without grad
 await page.screenshot({ path: `${out}/32-import-review.png`, fullPage: true });
 await page.locator('li[data-status="unmatched"] button:has-text("Ignorar fila")').first().click();
 await page.waitForFunction(() => document.querySelectorAll('li[data-status="unmatched"]').length === 0);
+// A matched student can be changed (wrong link), and changed back.
+{
+  await page.locator('[role="tab"]').first().click();
+  const row = page.locator('li[data-status="matched"]').first();
+  const rn = await row.getAttribute("data-row");
+  const name = async () => (await page.locator(`li[data-row="${rn}"] p.flex span.truncate`).first().innerText()).trim();
+  const before = await name();
+  const pick = async (fn) => {
+    const li = page.locator(`li[data-row="${rn}"]`);
+    await li.locator('[data-testid="change-student"]').click();
+    const sel = li.locator('select[data-resolve="student"]');
+    const opts = await sel.locator("option").evaluateAll((os) => os.map((o) => ({ v: o.value, t: o.textContent })));
+    await sel.selectOption(fn(opts).v);
+    await li.locator('button:has-text("Vincular")').click();
+  };
+  const flip = (n) => n.split(" ").reverse().join(", ");
+  const label = flip(before);
+  await pick((o) => o.find((x) => x.v && !x.t.startsWith(label)));
+  await page.waitForFunction(([r, n]) => document.querySelector(`li[data-row="${r}"] p.flex span.truncate`)?.textContent?.trim() !== n, [rn, before]);
+  check(await name() !== before, "a matched row's student can be changed");
+  await pick((o) => o.find((x) => x.t.startsWith(label)));
+  await page.waitForFunction(([r, n]) => document.querySelector(`li[data-row="${r}"] p.flex span.truncate`)?.textContent?.trim() === n, [rn, before]);
+  check(await name() === before, "…and changed back");
+}
 const ready = await stat(page, "Listas para guardar");
 await commit(page);
 check(Number(await page.locator('div:has(> dt:text-is("Avances guardados")) > dd').innerText()) === ready, `Keystone: ${ready} progress records saved`);
@@ -92,6 +116,15 @@ await page.locator('li[data-status="unmatched"] button:has-text("Ignorar fila")'
 await page.waitForFunction(() => document.querySelectorAll('li[data-status="unmatched"]').length === 0);
 await commit(page);
 check(Number(await page.locator('div:has(> dt:text-is("Avances guardados")) > dd').innerText()) > 0, "USPA: records saved");
+
+// ── Saved links: list and delete a wrong one ──
+await page.goto(`${base}/es/admin/imports/links`);
+const links = await page.locator('[data-testid="links"] tbody tr').count();
+check(links > 0, `saved links are listed (${links})`);
+await page.screenshot({ path: `${out}/36-saved-links.png`, fullPage: false });
+await page.locator('[data-testid="delete-link"]').first().click();
+await page.waitForFunction((n) => document.querySelectorAll('[data-testid="links"] tbody tr').length === n - 1, links);
+check(true, "a saved link can be deleted");
 
 // ── Same file again → warning; history + drops review ──
 await page.goto(`${base}/es/admin/imports`);
@@ -131,6 +164,24 @@ check(true, "a drop can be rejected");
   const overflow = await en.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
   check(!overflow, "no horizontal overflow on mobile");
   await en.screenshot({ path: `${out}/36-imports-mobile-en.png`, fullPage: true });
+}
+{
+  // Edit an enrollment's dates and apply them to every course of the same provider.
+  const { page: ap } = await login("admin@demo.ihs.school");
+  await ap.goto(`${base}/es/admin/students`);
+  await ap.locator('a[href*="/admin/students/"]:not([href$="/import"])').first().click();
+  await ap.waitForSelector('[data-testid="edit-dates"]');
+  await ap.locator('[data-testid="edit-dates"]').first().click();
+  const f = ap.locator('[data-testid="dates-form"]');
+  await f.locator('input[name="startDate"]').fill("2026-08-24");
+  await f.locator('input[name="targetEndDate"]').fill("2027-05-28");
+  await f.locator('input[name="scope"][value="provider"]').check();
+  await f.locator('[data-testid="save-dates"]').click();
+  await ap.waitForSelector('[data-testid="dates-applied"]', { timeout: 15000 });
+  const msg = await ap.locator('[data-testid="dates-applied"]').innerText();
+  const n = Number((msg.match(/\d+/) ?? ["0"])[0]);
+  check(n > 1, `dates applied to all courses of the provider (${msg.trim()})`);
+  await ap.screenshot({ path: `${out}/37-edit-dates.png`, fullPage: false });
 }
 await browser.close();
 console.log(failures ? `${failures} FAILED` : "ALL E2E CHECKS PASSED");

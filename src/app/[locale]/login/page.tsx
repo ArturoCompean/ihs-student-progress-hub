@@ -3,7 +3,7 @@ import { redirect } from "@/i18n/navigation";
 import { getCurrentProfile, roleHome } from "@/lib/auth/session";
 import { LoginForm } from "@/components/login-form";
 import { LanguageSwitcher } from "@/components/language-switcher";
-import { BrandMark } from "@/components/brand";
+import { BrandLogo } from "@/components/brand";
 
 const DEMO = [
   { role: "admin", email: "admin@demo.ihs.school" },
@@ -23,13 +23,7 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
   return (
     <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       <section className="relative hidden flex-col justify-between overflow-hidden bg-brand-900 p-12 text-white lg:flex">
-        <div className="flex items-center gap-3">
-          <BrandMark className="h-11 w-11" />
-          <div>
-            <p className="font-display text-lg font-bold leading-tight">{t("app.school")}</p>
-            <p className="text-sm text-brand-200">{t("app.network")}</p>
-          </div>
-        </div>
+        <BrandLogo onDark className="w-64" />
         <div className="max-w-md">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-gold-400 ring-1 ring-white/15">International High School</p>
           <h1 className="font-display text-4xl font-extrabold leading-tight tracking-tight">{t("app.name")}</h1>
@@ -52,9 +46,9 @@ export default async function LoginPage({ params }: { params: Promise<{ locale: 
 
       <section className="flex flex-col px-6 py-8 sm:px-12">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 lg:invisible">
-            <BrandMark className="h-9 w-9" />
-            <span className="font-display font-bold">IHS Hub</span>
+          <div className="lg:invisible">
+            <BrandLogo className="w-36 dark:hidden" />
+            <BrandLogo onDark className="hidden w-36 dark:block" />
           </div>
           <LanguageSwitcher current={locale as "es" | "en"} />
         </div>

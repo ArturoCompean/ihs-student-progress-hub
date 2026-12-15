@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Printer, ShieldAlert } from "lucide-react";
 import type { Credential } from "@/app/actions/roster";
-import { BrandMark } from "@/components/brand";
+import { BrandLogo } from "@/components/brand";
 
 /**
  * Printable access cards (one per person, cut along the dashed lines). The text on each card is in Spanish and
@@ -30,11 +30,9 @@ export function CredentialSheet({ credentials }: { credentials: Credential[] }) 
         {[...students, ...parents].map((c) => (
           <article key={`${c.kind}:${c.login}`} data-login={c.login} className="credential-card break-inside-avoid rounded-xl border-2 border-dashed border-line bg-card p-5 print:rounded-none print:border-slate-400">
             <header className="flex items-center gap-2.5">
-              <BrandMark className="h-8 w-8" />
-              <div className="leading-tight">
-                <p className="font-display text-sm font-bold">IHS Student Progress Hub</p>
-                <p className="text-[11px] text-muted">Colegio Picacho McGregor</p>
-              </div>
+              <BrandLogo className="w-24 dark:hidden print:block" />
+              <BrandLogo onDark className="hidden w-24 dark:block print:hidden" />
+              <p className="font-display text-xs font-bold leading-tight">IHS Student<br />Progress Hub</p>
               <span className="ml-auto rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-brand-800 dark:bg-white/10 dark:text-brand-200">
                 {c.kind === "student" ? "Alumno · Student" : "Padre/Madre · Parent"}
               </span>

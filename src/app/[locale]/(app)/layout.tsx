@@ -3,7 +3,7 @@ import { LogOut } from "lucide-react";
 import { redirect } from "@/i18n/navigation";
 import { getCurrentProfile } from "@/lib/auth/session";
 import { NAV } from "@/lib/nav";
-import { BrandMark } from "@/components/brand";
+import { BrandLogo } from "@/components/brand";
 import { SidebarNav, MobileNav } from "@/components/sidebar-nav";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -22,12 +22,9 @@ export default async function AppLayout({ children, params }: { children: React.
   const initials = profile.full_name.split(" ").map((p) => p[0]).slice(0, 2).join("");
 
   const brand = (
-    <div className="flex items-center gap-2.5">
-      <BrandMark className="h-9 w-9" />
-      <div className="leading-tight">
-        <p className="font-display text-sm font-bold text-white">IHS Hub</p>
-        <p className="text-[11px] text-brand-300">Picacho McGregor</p>
-      </div>
+    <div>
+      <BrandLogo onDark className="w-40" />
+      <p className="mt-2 text-[11px] font-semibold uppercase tracking-wider text-brand-300">IHS Student Progress Hub</p>
     </div>
   );
 

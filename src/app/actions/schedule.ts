@@ -71,6 +71,35 @@ export async function setEnrollmentStatusAction(enrollmentId: string, status: "a
   return r as ActionResult;
 }
 
+const datesSchema = z.object({ enrollmentId: uuid, startDate: date, targetEndDate: date, scope: z.enum(["one", "course", "provider"]) });
+
+/**
+ * Changes an enrollment's start and target end dates (they drive the expected progress when the provider does not
+ * send it). `course` applies them to every active enrollment in the same course this school year; `provider` to every
+ * active enrollment of the same provider.
+ */
+export async function updateEnrollmentDatesAction(input: { enrollmentId: string; startDate: string; targetEndDate: string; scope: "one" | "course" | "provider" }): Promise<ActionResult> {
+  const p = datesSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: "invalid" };
+  if (p.data.targetEndDate <= p.data.startDate) return { ok: false, error: "endBeforeStart" };
+  const r = await asAdmin(async (tx) => {
+    const { enrollmentId, startDate, targetEndDate, scope } = p.data;
+    const rows = scope === "one"
+      ? await tx`update enrollments set start_date = ${startDate}, target_end_date = ${targetEndDate} where id = ${enrollmentId} returning id`
+      : scope === "course"
+        ? await tx`update enrollments e set start_date = ${startDate}, target_end_date = ${targetEndDate}
+                   from enrollments src where src.id = ${enrollmentId} and e.course_id = src.course_id
+                     and e.school_year_id = src.school_year_id and (e.status = 'active' or e.id = src.id) returning e.id`
+        : await tx`update enrollments e set start_date = ${startDate}, target_end_date = ${targetEndDate}
+                   from enrollments src join courses sc on sc.id = src.course_id, courses c
+                   where src.id = ${enrollmentId} and c.id = e.course_id and c.provider_id = sc.provider_id
+                     and e.school_year_id = src.school_year_id and (e.status = 'active' or e.id = src.id) returning e.id`;
+    return { ok: true as const, count: rows.length };
+  });
+  revalidatePath("/[locale]/admin", "layout");
+  return r as ActionResult;
+}
+
 // ── Weekly blocks ──
 const localeOf = (form: FormData): "es" | "en" => (form.get("locale") === "en" ? "en" : "es");
 

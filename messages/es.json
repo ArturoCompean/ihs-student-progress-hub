@@ -233,7 +233,20 @@
         "paused": "En pausa",
         "withdrawn": "Baja",
         "completed": "Terminado"
-      }
+      },
+      "editDates": "Editar fechas",
+      "end": "Fecha meta (fin)",
+      "applyTo": "Aplicar a",
+      "scopes": {
+        "one": "Solo este alumno",
+        "course": "Todos los alumnos de {course}",
+        "provider": "Todos los cursos de {provider}"
+      },
+      "saveDates": "Guardar fechas",
+      "cancel": "Cancelar",
+      "datesConfirm": "Se cambiarán las fechas de: {scope} (inscripciones activas de este ciclo). ¿Continuar?",
+      "datesHint": "El avance esperado se calcula con estas fechas cuando el proveedor no lo manda (DLX). Keystone y USPA traen su propio esperado.",
+      "datesApplied": "Fechas guardadas en {count, plural, one {# inscripción} other {# inscripciones}}."
     },
     "exceptions": {
       "title": "Cambios temporales",
@@ -455,7 +468,9 @@
       "missingActs": "{count} actividades faltantes",
       "computed": "calculado",
       "computedHint": "Calculado: actividades completadas ÷ (completadas + faltantes)",
-      "ignoreCourse": "Ignorar este curso en todo el reporte"
+      "ignoreCourse": "Ignorar este curso en todo el reporte",
+      "change": "Cambiar",
+      "cancel": "Cancelar"
     },
     "issues": {
       "student_unmatched": "Alumno no encontrado",
@@ -515,7 +530,23 @@
       "unknown": "No se pudo completar. Inténtalo de nuevo.",
       "timeout": "El archivo tardó demasiado en leerse. Ábrelo en Excel y guárdalo como .xlsx."
     },
-    "saved": "Listo."
+    "saved": "Listo.",
+    "links": {
+      "open": "Vínculos guardados",
+      "title": "Vínculos guardados",
+      "subtitle": "Cómo reconoce la app a cada alumno y curso en los reportes de cada proveedor. Si uno quedó ligado a la persona equivocada, bórralo y la próxima vez lo eliges de nuevo.",
+      "kinds": {
+        "student": "Alumnos",
+        "course": "Cursos"
+      },
+      "search": "Buscar ID o nombre…",
+      "empty": "No hay vínculos guardados.",
+      "provider": "Proveedor",
+      "inReport": "En el reporte",
+      "linkedTo": "Ligado a",
+      "delete": "Borrar vínculo",
+      "confirm": "¿Borrar el vínculo {label}? Los reportes en revisión se vuelven a revisar sin él."
+    }
   },
   "progress": {
     "title": "Progreso",

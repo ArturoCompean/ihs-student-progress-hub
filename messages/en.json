@@ -233,7 +233,20 @@
         "paused": "Paused",
         "withdrawn": "Withdrawn",
         "completed": "Completed"
-      }
+      },
+      "editDates": "Edit dates",
+      "end": "Target end date",
+      "applyTo": "Apply to",
+      "scopes": {
+        "one": "This student only",
+        "course": "All students in {course}",
+        "provider": "All {provider} courses"
+      },
+      "saveDates": "Save dates",
+      "cancel": "Cancel",
+      "datesConfirm": "Dates will change for: {scope} (active enrollments this school year). Continue?",
+      "datesHint": "Expected progress uses these dates when the provider does not send it (DLX). Keystone and USPA send their own.",
+      "datesApplied": "Dates saved for {count, plural, one {# enrollment} other {# enrollments}}."
     },
     "exceptions": {
       "title": "Temporary changes",
@@ -455,7 +468,9 @@
       "missingActs": "{count} missing activities",
       "computed": "calculated",
       "computedHint": "Calculated: completed activities ÷ (completed + missing)",
-      "ignoreCourse": "Ignore this course in the whole report"
+      "ignoreCourse": "Ignore this course in the whole report",
+      "change": "Change",
+      "cancel": "Cancel"
     },
     "issues": {
       "student_unmatched": "Student not found",
@@ -515,7 +530,23 @@
       "unknown": "Couldn't complete. Please try again.",
       "timeout": "The file took too long to read. Open it in Excel and save it as .xlsx."
     },
-    "saved": "Done."
+    "saved": "Done.",
+    "links": {
+      "open": "Saved links",
+      "title": "Saved links",
+      "subtitle": "How the app recognises each student and course in each provider's reports. If one is linked to the wrong person, delete it and pick again next time.",
+      "kinds": {
+        "student": "Students",
+        "course": "Courses"
+      },
+      "search": "Search ID or name…",
+      "empty": "No saved links.",
+      "provider": "Provider",
+      "inReport": "In the report",
+      "linkedTo": "Linked to",
+      "delete": "Delete link",
+      "confirm": "Delete the link {label}? Reports under review are checked again without it."
+    }
   },
   "progress": {
     "title": "Progress",
