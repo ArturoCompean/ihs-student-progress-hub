@@ -2,15 +2,15 @@ import { getFormatter, getTranslations } from "next-intl/server";
 import { CalendarPlus, ChevronLeft, ChevronRight, MapPin, Printer } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { addDays, isoDow } from "@/lib/schedule";
-import type { DayBlock } from "@/lib/queries/schedule";
+import type { DayBlock, GroupClass } from "@/lib/queries/schedule";
 import { WeekGrid } from "./week-grid";
 
 /** Week or day view of one student's Learning Hub schedule (base + exceptions). Read-only. */
 export async function StudentWeek({
-  studentId, basePath, extraQuery = "", view, date, today, monday, days, blocks, bell, locale,
+  studentId, basePath, extraQuery = "", view, date, today, monday, days, blocks, classes = [], bell, locale,
 }: {
   studentId: string; basePath: string; extraQuery?: string; view: "week" | "day"; date: string; today: string; monday: string;
-  days: string[]; blocks: DayBlock[]; bell: { starts_at: string; ends_at: string }[]; locale: string;
+  days: string[]; blocks: DayBlock[]; classes?: GroupClass[]; bell: { starts_at: string; ends_at: string }[]; locale: string;
 }) {
   const t = await getTranslations("schedule");
   const td = await getTranslations("days");
@@ -42,7 +42,10 @@ export async function StudentWeek({
 
       {view === "week" ? (
         <WeekGrid
-          blocks={blocks.map((b, i) => ({ key: String(i), day: isoDow(b.date), starts_at: b.starts_at, ends_at: b.ends_at, course: b.course, color: b.color, provider: b.provider, provider_color: b.provider_color, location: b.location, badge: b.is_exception ? "!" : undefined }))}
+          blocks={[
+            ...classes.map((c, i) => ({ key: `c${i}`, day: isoDow(c.date), starts_at: c.starts_at, ends_at: c.ends_at, course: c.subject, color: "#94a3b8", provider: t("groupClass"), location: c.room ?? "", muted: true })),
+            ...blocks.map((b, i) => ({ key: String(i), day: isoDow(b.date), starts_at: b.starts_at, ends_at: b.ends_at, course: b.course, color: b.color, provider: b.replaces ? `${b.provider} · ${t("insteadOf", { subject: b.replaces })}` : b.provider, provider_color: b.provider_color, location: b.location, badge: b.is_exception ? "!" : undefined })),
+          ]}
           periods={bell}
           dayLabels={Object.fromEntries(days.map((d) => [isoDow(d), fmt(d, { day: "numeric", month: "short" })]))}
           highlightDay={days.includes(today) ? isoDow(today) : undefined}
@@ -62,6 +65,7 @@ export async function StudentWeek({
                 <div className="min-w-0">
                   <p className="font-display text-base font-extrabold uppercase tracking-wide">{b.course}</p>
                   <p className="text-xs font-bold uppercase tracking-wider" style={{ color: b.provider_color }}>{b.provider}</p>
+                  {b.replaces && <p className="text-xs text-muted" data-testid="instead-of">{t("insteadOf", { subject: b.replaces })}</p>}
                   <p className="mt-1 flex items-center gap-1 text-xs text-muted"><MapPin className="h-3 w-3" />{b.location}</p>
                 </div>
               </div>

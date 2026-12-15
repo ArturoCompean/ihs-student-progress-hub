@@ -173,14 +173,24 @@ select from pg_temp.check(not exists (
 ), 'every block belongs to its enrollment''s student');
 
 -- ── Regular class timetable rules ──
+-- A group cannot be in two classes at once (a teacher may lead one shared class for two groups).
 do $$ begin
   insert into class_sessions (teacher_id, group_id, subject, day_of_week, starts_at, ends_at)
-  select cs.teacher_id, g.id, 'X', cs.day_of_week, cs.starts_at, cs.ends_at
-  from class_sessions cs join groups g on g.id <> cs.group_id limit 1;
-  raise exception 'FAIL: teacher double-booked';
+  select null, cs.group_id, 'X', cs.day_of_week, cs.starts_at, cs.ends_at from class_sessions cs limit 1;
+  raise exception 'FAIL: group double-booked';
 exception when exclusion_violation then
-  raise notice 'ok  a teacher cannot teach two classes at once';
+  raise notice 'ok  a group cannot have two classes at once';
 end $$;
+-- …but two semesters' timetables may use the same hours.
+do $$ begin
+  insert into class_sessions (teacher_id, group_id, subject, day_of_week, starts_at, ends_at, effective_from, effective_to)
+  select null, g.id, 'X', 6, '06:00', '06:30', d1, d2 from (select id from groups limit 1) g,
+    (values ('2099-01-01'::date, '2099-06-30'::date), ('2099-08-01'::date, '2099-12-31'::date)) v(d1, d2);
+  raise notice 'ok  two semesters can reuse the same hours';
+exception when exclusion_violation then
+  raise exception 'FAIL: semesters overlap';
+end $$;
+delete from class_sessions where effective_from >= '2099-01-01';
 
 -- ── History is immutable ──
 do $$ begin

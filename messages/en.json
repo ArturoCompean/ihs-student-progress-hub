@@ -281,7 +281,9 @@
       "courses": "Courses and blocks",
       "total": "Blocks",
       "missing": "{count, plural, one {# course without schedule} other {# courses without schedule}}"
-    }
+    },
+    "groupClass": "Group class",
+    "insteadOf": "Instead of {subject}"
   },
   "parent": {
     "title": "My children",
@@ -888,6 +890,111 @@
       "source": "Only what Keystone, Nelson Academy DLX and USPA reports include is shown; the app never invents assignments.",
       "pageTitle": "My pending work",
       "pageSubtitle": "What you still have to turn in for each course."
+    }
+  },
+  "timetable": {
+    "open": "Group timetables",
+    "title": "Group timetables and the classes IHS replaces",
+    "subtitle": "Upload the aSc timetables and your concentrado: each IHS course takes the hours of the class it replaces.",
+    "status": "{from} to {to}: {groups} groups with a timetable ({classes} classes).",
+    "preview": "Preview",
+    "dates": {
+      "title": "Semester dates",
+      "hint": "Timetables and blocks are saved for these dates only. The previous semester is kept.",
+      "from": "From",
+      "to": "To"
+    },
+    "groups": {
+      "title": "Group timetables (aSc PDF)",
+      "hint": "Upload the middle school and high school PDFs. Each page is one group; the app reads the grade, group, hours and subjects.",
+      "drop": "Choose or drop the timetable PDFs",
+      "save": "Save {count} timetables",
+      "group": "Grade {grade} {group}",
+      "classes": "{count, plural, one {# class} other {# classes}}",
+      "newGroup": "new group",
+      "ok": "Read",
+      "unreadable": "Could not read",
+      "unnamed": "{count, plural, one {# abbreviation has} other {# abbreviations have}} no full name yet. You can save the timetables and fill them in in step 2.",
+      "done": "Done: {groups} groups and {classes} classes saved. {codes} new abbreviations."
+    },
+    "subjects": {
+      "title": "Subject names",
+      "hint": "Write the full name of each abbreviation, as in your concentrado (e.g. MAT = Matemáticas). Type it here or upload the filled-in Excel.",
+      "empty": "They appear here after saving the timetables in step 1.",
+      "download": "Download Excel",
+      "drop": "Filled-in Excel with the names",
+      "upload": "Upload names",
+      "imported": "{count} names saved.",
+      "missing": "No name ({count})",
+      "all": "All ({count})",
+      "level": "Level",
+      "code": "Abbreviation",
+      "groups": "Groups",
+      "name": "Full name",
+      "placeholder": "Type the name…"
+    },
+    "levels": {
+      "secundaria": "Middle school",
+      "preparatoria": "High school"
+    },
+    "conc": {
+      "title": "IHS concentrado (which class each course replaces)",
+      "hint": "Upload your concentrado as PDF or Excel with student, grade, course and replaced class. Each course takes every hour of that class in the group's timetable.",
+      "drop": "Choose or drop the concentrado",
+      "save": "Create blocks for {count, plural, one {# course} other {# courses}}",
+      "confirm": "Create the Learning Hub blocks for {count} courses ({hours} hours a week)? Blocks created earlier by a concentrado for these dates are replaced; blocks entered by hand are kept.",
+      "done": "Done: {blocks} blocks created for {students} students.",
+      "conflicts": "Some hours collided with blocks entered by hand and were not created: {list}",
+      "student": "Student",
+      "course": "IHS course",
+      "replaces": "Replaced class",
+      "hours": "Hours",
+      "codes": "In the timetable: {codes}",
+      "stats": {
+        "ready": "Ready",
+        "error": "Need attention",
+        "skipped": "No replacement",
+        "hours": "Hours a week"
+      },
+      "filters": {
+        "all": "All",
+        "error": "Need attention",
+        "ready": "Ready",
+        "skipped": "No replacement"
+      },
+      "issues": {
+        "student_not_found": "Student not found",
+        "student_ambiguous": "Two students share that name",
+        "no_group": "The student has no group",
+        "no_enrollment": "The student is not enrolled in that course (upload the provider report first)",
+        "class_not_found": "Class not found in the timetable: {parts}",
+        "no_hours": "The group has no hours of that class",
+        "no_substitution": "Does not replace a class",
+        "other_semester": "Belongs to the other semester",
+        "shared_class": "Two courses replace the same class: hours are shared"
+      }
+    },
+    "days": {
+      "1": "Mo",
+      "2": "Tu",
+      "3": "We",
+      "4": "Th",
+      "5": "Fr"
+    },
+    "errors": {
+      "forbidden": "You don't have permission.",
+      "dates": "Check the semester dates.",
+      "empty": "Choose a file.",
+      "tooMany": "Upload at most 6 PDFs at once.",
+      "tooBig": "The file is larger than 10 MB.",
+      "notPdf": "Timetables must be PDFs exported from aSc.",
+      "format": "Could not read the file.",
+      "noTimetable": "No group timetables found. Save the timetables in step 1 first.",
+      "overlap": "A group has two classes at the same time in the PDF.",
+      "unknown": "Something went wrong. Try again.",
+      "columns": "Could not find the student, grade, course and replaced class columns.",
+      "nothingToDo": "No rows ready to save.",
+      "noLocation": "Create the Learning Hub location first."
     }
   }
 }

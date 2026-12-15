@@ -4,9 +4,10 @@ import createNextIntlPlugin from "next-intl/plugin";
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  serverExternalPackages: ["postgres", "xlsx", "exceljs"],
+  serverExternalPackages: ["postgres", "xlsx", "exceljs", "pdfjs-dist"],
   // SheetJS is loaded at runtime inside a worker thread (legacy .xls), so it must ship with the server.
-  outputFileTracingIncludes: { "/**": ["./node_modules/xlsx/**/*"] },
+  // pdf.js loads its worker file at runtime (group timetables are read from PDF).
+  outputFileTracingIncludes: { "/**": ["./node_modules/xlsx/**/*", "./node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"] },
   poweredByHeader: false,
   // Provider reports are uploaded through a server action (max 10 MB, checked again on the server).
   experimental: { serverActions: { bodySizeLimit: "11mb" } },

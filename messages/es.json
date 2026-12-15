@@ -281,7 +281,9 @@
       "courses": "Materias y bloques",
       "total": "Bloques",
       "missing": "{count, plural, one {# materia sin horario} other {# materias sin horario}}"
-    }
+    },
+    "groupClass": "Clase del grupo",
+    "insteadOf": "En lugar de {subject}"
   },
   "parent": {
     "title": "Mis hijos",
@@ -888,6 +890,111 @@
       "source": "Solo se muestra lo que incluyen los reportes de Keystone, Nelson Academy DLX y USPA; la app no inventa tareas.",
       "pageTitle": "Mis pendientes",
       "pageSubtitle": "Lo que te falta entregar en cada curso."
+    }
+  },
+  "timetable": {
+    "open": "Horarios de grupo",
+    "title": "Horarios de grupo y clases que sustituye IHS",
+    "subtitle": "Sube los horarios de aSc y tu concentrado: cada curso IHS toma las horas de la clase que sustituye.",
+    "status": "Del {from} al {to}: {groups} grupos con horario ({classes} clases).",
+    "preview": "Ver vista previa",
+    "dates": {
+      "title": "Fechas del semestre",
+      "hint": "Los horarios y bloques se guardan solo para estas fechas. Los del semestre anterior no se borran.",
+      "from": "Desde",
+      "to": "Hasta"
+    },
+    "groups": {
+      "title": "Horarios de los grupos (PDF de aSc)",
+      "hint": "Sube los PDF de secundaria y preparatoria. Cada página es un grupo; la app reconoce el grado, el grupo, las horas y las materias.",
+      "drop": "Elige o arrastra los PDF de horarios",
+      "save": "Guardar {count} horarios",
+      "group": "{grade}° {group}",
+      "classes": "{count, plural, one {# clase} other {# clases}}",
+      "newGroup": "grupo nuevo",
+      "ok": "Leído",
+      "unreadable": "No se pudo leer",
+      "unnamed": "{count, plural, one {# abreviatura no tiene} other {# abreviaturas no tienen}} nombre completo todavía. Puedes guardar los horarios y completarlas en el paso 2.",
+      "done": "Listo: {groups} grupos y {classes} clases guardadas. {codes} abreviaturas nuevas."
+    },
+    "subjects": {
+      "title": "Nombres de las materias",
+      "hint": "Escribe el nombre completo de cada abreviatura, igual que en tu concentrado (por ejemplo, MAT = Matemáticas). Puedes escribirlo aquí o subir el Excel lleno.",
+      "empty": "Aparecerán aquí después de guardar los horarios del paso 1.",
+      "download": "Descargar Excel",
+      "drop": "Excel lleno con los nombres",
+      "upload": "Subir nombres",
+      "imported": "{count} nombres guardados.",
+      "missing": "Sin nombre ({count})",
+      "all": "Todas ({count})",
+      "level": "Nivel",
+      "code": "Abreviatura",
+      "groups": "Grupos",
+      "name": "Nombre completo",
+      "placeholder": "Escribe el nombre…"
+    },
+    "levels": {
+      "secundaria": "Secundaria",
+      "preparatoria": "Preparatoria"
+    },
+    "conc": {
+      "title": "Concentrado IHS (qué clase sustituye cada curso)",
+      "hint": "Sube tu concentrado en PDF o Excel con alumno, grado, curso y clase sustituida. Cada curso toma todas las horas de esa clase en el horario de su grupo.",
+      "drop": "Elige o arrastra el concentrado",
+      "save": "Crear bloques para {count, plural, one {# curso} other {# cursos}}",
+      "confirm": "¿Crear los bloques de Learning Hub de {count} cursos ({hours} horas a la semana)? Los bloques creados antes por un concentrado en estas fechas se reemplazan; los que capturaste a mano se respetan.",
+      "done": "Listo: {blocks} bloques creados para {students} alumnos.",
+      "conflicts": "Algunas horas chocaban con bloques capturados a mano y no se crearon: {list}",
+      "student": "Alumno",
+      "course": "Curso IHS",
+      "replaces": "Clase que sustituye",
+      "hours": "Horas",
+      "codes": "En el horario: {codes}",
+      "stats": {
+        "ready": "Listos",
+        "error": "Requieren atención",
+        "skipped": "Sin sustitución",
+        "hours": "Horas a la semana"
+      },
+      "filters": {
+        "all": "Todos",
+        "error": "Requieren atención",
+        "ready": "Listos",
+        "skipped": "Sin sustitución"
+      },
+      "issues": {
+        "student_not_found": "Alumno no encontrado",
+        "student_ambiguous": "Hay dos alumnos con ese nombre",
+        "no_group": "El alumno no tiene grupo",
+        "no_enrollment": "El alumno no está inscrito en ese curso (sube primero el reporte del proveedor)",
+        "class_not_found": "No encontré la clase en el horario: {parts}",
+        "no_hours": "Su grupo no tiene horas de esa clase",
+        "no_substitution": "No sustituye ninguna clase",
+        "other_semester": "Es de otro semestre",
+        "shared_class": "Dos cursos sustituyen la misma clase: se reparten las horas"
+      }
+    },
+    "days": {
+      "1": "Lu",
+      "2": "Ma",
+      "3": "Mi",
+      "4": "Ju",
+      "5": "Vi"
+    },
+    "errors": {
+      "forbidden": "No tienes permiso.",
+      "dates": "Revisa las fechas del semestre.",
+      "empty": "Elige un archivo.",
+      "tooMany": "Sube máximo 6 PDF a la vez.",
+      "tooBig": "El archivo pesa más de 10 MB.",
+      "notPdf": "Los horarios deben ser PDF exportados de aSc.",
+      "format": "No pude leer el archivo.",
+      "noTimetable": "No encontré horarios de grupo. Guarda primero los horarios del paso 1.",
+      "overlap": "Un grupo tiene dos clases a la misma hora en el PDF.",
+      "unknown": "Algo salió mal. Intenta de nuevo.",
+      "columns": "No encontré las columnas de alumno, grado, curso y clase sustituida.",
+      "nothingToDo": "No hay filas listas para guardar.",
+      "noLocation": "Falta crear el lugar Learning Hub."
     }
   }
 }

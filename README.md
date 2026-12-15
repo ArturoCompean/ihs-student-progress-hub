@@ -54,6 +54,15 @@ Administración → **Alumnos → Importar alumnos**: sube el Excel de la lista 
 
 Portales: el alumno ve **Mis cursos** (avance contra esperado, historial, calificación) y **Mis pendientes**; el padre ve a **cada hijo** por separado. En cada curso hay un botón **Solicitar actualización de avance** que avisa a la coordinación (una solicitud abierta por curso y unos días de espera entre solicitudes).
 
+## Horarios de grupo y clases que sustituye IHS
+
+Administración → **Horarios → Horarios de grupo**. Tres pasos con las fechas del semestre:
+1. Sube los **PDF de aSc Timetables** (una página por grupo: «2° A SECUNDARIA» = 8° A, «1° A PREPARATORIA» = 10° A). La app lee días, horas (cada nivel con sus recreos), materias (abreviatura), salón e iniciales del maestro, incluidas las clases de dos horas. El horario anterior de cada grupo termina el día antes.
+2. Escribe el **nombre completo** de cada abreviatura (o descarga el Excel, llénalo y súbelo).
+3. Sube el **concentrado IHS** (PDF o Excel: alumno, grado, curso, clase sustituida). Cada curso toma **todas las horas** de esa clase en el horario de su grupo como bloques de Learning Hub; «I + II» y «A + B» se entienden, «No quiere sustituir» y cursos de otro semestre se saltan, y dos cursos que sustituyen la misma clase se reparten las horas. Los bloques capturados a mano se respetan.
+
+El alumno y sus padres ven en su horario la clase del grupo y, en su lugar, el curso IHS («En lugar de Matemáticas»). Para una base ya instalada, pega en el SQL Editor los archivos de `supabase/install/actualizaciones/` que falten. Ejemplos ficticios: `samples/timetables/` (`node scripts/generate-sample-timetables.mjs`).
+
 ## Pruebas
 
 ```bash
@@ -64,6 +73,7 @@ node scripts/e2e-phase3.mjs http://localhost:3000 screenshots <id-alumno-fuera-d
 node scripts/e2e-phase4.mjs http://localhost:3000 screenshots   # 29 pruebas de importación (usar con base recién creada)
 node scripts/e2e-phase5.mjs http://localhost:3000 screenshots   # 23 pruebas de progreso, alertas, solicitudes, tareas y seguimiento
 node scripts/e2e-phase6.mjs http://localhost:3000 screenshots   # 35 pruebas de importación de alumnos, contraseñas temporales y portales
+node scripts/e2e-timetables.mjs http://localhost:3000 screenshots   # 19 pruebas de horarios de grupo (PDF de aSc) y concentrado IHS
 node scripts/screenshots.mjs http://localhost:3000 screenshots
 ```
 

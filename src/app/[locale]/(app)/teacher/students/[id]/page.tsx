@@ -24,7 +24,7 @@ export default async function TeacherStudent({ params, searchParams }: { params:
     <>
       <PageHeader title={t("teacher.studentSchedule", { name: week.student.name })} subtitle={`${week.student.grade} ${week.student.group_name ?? ""} · ${week.student.student_code}`} />
       <Card className="p-4">
-        <StudentWeek studentId={id} basePath={`/teacher/students/${id}`} view={view} date={date} today={today} monday={week.monday} days={week.days} blocks={week.blocks} bell={bell} locale={locale} />
+        <StudentWeek studentId={id} basePath={`/teacher/students/${id}`} view={view} date={date} today={today} monday={week.monday} days={week.days} blocks={week.blocks} classes={week.classes} bell={bell} locale={locale} />
       </Card>
     </>
   );

@@ -39,6 +39,7 @@ export async function getTeacherDay(userId: string, locale: "es" | "en", date: s
       left join locations l on l.id = b.location_id
       where cs.teacher_id = current_teacher_id()
         and cs.day_of_week = extract(isodow from ${date}::date)
+        and ${date}::date between coalesce(cs.effective_from, '-infinity'::date) and coalesce(cs.effective_to, 'infinity'::date)
         and (${f.group ?? null}::uuid is null or gr.id = ${f.group ?? null}::uuid)
         and (${f.grade ?? null}::uuid is null or g.id = ${f.grade ?? null}::uuid)
       order by cs.starts_at, s.last_name, s.first_name, b.starts_at`;
@@ -117,7 +118,9 @@ export async function getGroupWeek(userId: string, locale: "es" | "en", groupId:
     if (!group) return null;
     const classes = await tx<{ day_of_week: number; starts_at: string; ends_at: string; subject: string }[]>`
       select day_of_week, to_char(starts_at, 'HH24:MI') as starts_at, to_char(ends_at, 'HH24:MI') as ends_at, subject
-      from class_sessions where teacher_id = current_teacher_id() and group_id = ${groupId} order by day_of_week, starts_at`;
+      from class_sessions where teacher_id = current_teacher_id() and group_id = ${groupId}
+        and ${today}::date between coalesce(effective_from, '-infinity'::date) and coalesce(effective_to, 'infinity'::date)
+      order by day_of_week, starts_at`;
     const blocks = await tx<{ student_id: string; name: string; day_of_week: number | null; starts_at: string | null; ends_at: string | null; course: string | null; color: string | null; provider: string | null }[]>`
       select s.id as student_id, s.first_name || ' ' || s.last_name as name, sl.day_of_week,
              to_char(sl.starts_at, 'HH24:MI') as starts_at, to_char(sl.ends_at, 'HH24:MI') as ends_at,

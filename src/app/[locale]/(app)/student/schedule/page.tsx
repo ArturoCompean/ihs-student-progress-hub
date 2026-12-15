@@ -22,7 +22,7 @@ export default async function MySchedule({ params, searchParams }: { params: Pro
     <>
       <PageHeader title={t("nav.mySchedule")} subtitle={t("schedule.subtitle")} />
       <Card className="p-4">
-        <StudentWeek studentId={me.id} basePath="/student/schedule" view={view} date={date} today={today} monday={week!.monday} days={week!.days} blocks={week!.blocks} bell={bell} locale={locale} />
+        <StudentWeek studentId={me.id} basePath="/student/schedule" view={view} date={date} today={today} monday={week!.monday} days={week!.days} blocks={week!.blocks} classes={week!.classes} bell={bell} locale={locale} />
       </Card>
     </>
   );

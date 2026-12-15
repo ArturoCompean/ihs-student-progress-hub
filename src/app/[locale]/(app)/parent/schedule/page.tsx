@@ -32,7 +32,7 @@ export default async function ChildSchedule({ params, searchParams }: { params: 
         </div>
       )}
       <Card className="p-4">
-        <StudentWeek studentId={child.id} basePath="/parent/schedule" extraQuery={`&child=${child.id}`} view={view} date={date} today={today} monday={week!.monday} days={week!.days} blocks={week!.blocks} bell={bell} locale={locale} />
+        <StudentWeek studentId={child.id} basePath="/parent/schedule" extraQuery={`&child=${child.id}`} view={view} date={date} today={today} monday={week!.monday} days={week!.days} blocks={week!.blocks} classes={week!.classes} bell={bell} locale={locale} />
       </Card>
     </>
   );

@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { Layers } from "lucide-react";
+import { CalendarRange, Layers } from "lucide-react";
 import { requireRole } from "@/lib/auth/guard";
 import { getScheduleOverview } from "@/lib/queries/schedule";
 import { schoolToday } from "@/lib/queries/student";
@@ -20,9 +20,14 @@ export default async function SchedulesPage({ params }: { params: Promise<{ loca
         title={t("schedule.title")}
         subtitle={t("schedule.subtitle")}
         action={profile.role === "admin" && (
+          <div className="flex flex-wrap gap-2">
+          <Link href="/admin/schedules/timetables" data-testid="open-timetables" className="inline-flex items-center gap-2 rounded-lg border border-line bg-card px-4 py-2 text-sm font-semibold shadow-sm hover:bg-surface">
+            <CalendarRange className="h-4 w-4" /> {t("timetable.open")}
+          </Link>
           <Link href="/admin/schedules/bulk" className="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-800">
             <Layers className="h-4 w-4" /> {t("schedule.bulk")}
           </Link>
+          </div>
         )}
       />
       {missing > 0 && (

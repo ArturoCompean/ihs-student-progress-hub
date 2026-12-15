@@ -19,8 +19,10 @@ export type ScheduleException = {
 };
 export type DayBlock = {
   date: string; starts_at: string; ends_at: string; course: string; color: string; provider: string; provider_color: string;
-  location: string; is_exception: boolean; exception_kind: string | null;
+  location: string; is_exception: boolean; exception_kind: string | null; replaces?: string | null;
 };
+/** A regular class of the student's group (from the school timetable). */
+export type GroupClass = { date: string; starts_at: string; ends_at: string; subject: string; room: string | null };
 
 const name = (locale: "es" | "en") => (locale === "es" ? "name_es" : "name_en");
 
@@ -54,14 +56,24 @@ export async function weekBlocks(tx: Tx, studentId: string, locale: "es" | "en",
   const rows = await tx<DayBlock[]>`
     select d::date::text as date, to_char(b.starts_at, 'HH24:MI') as starts_at, to_char(b.ends_at, 'HH24:MI') as ends_at,
            c.${tx(name(locale))} as course, c.color, p.short_name as provider, p.color as provider_color,
-           l.name as location, b.is_exception, b.exception_kind::text
+           l.name as location, b.is_exception, b.exception_kind::text, ss.replaces_subject as replaces
     from unnest(${days}::date[]) d
     cross join lateral student_schedule_on(${studentId}, d::date) b
     join courses c on c.id = b.course_id
     join providers p on p.id = c.provider_id
     join locations l on l.id = b.location_id
+    left join schedule_slots ss on ss.id = b.slot_id
     order by d, b.starts_at`;
-  return { monday, days, blocks: rows };
+  // The group's own classes, except where an IHS block takes their place.
+  const classes = await tx<GroupClass[]>`
+    select d::date::text as date, to_char(cs.starts_at, 'HH24:MI') as starts_at, to_char(cs.ends_at, 'HH24:MI') as ends_at, cs.subject, cs.room
+    from unnest(${days}::date[]) d
+    join students s on s.id = ${studentId}
+    join class_sessions cs on cs.group_id = s.group_id and cs.day_of_week = extract(isodow from d::date)
+      and d::date between coalesce(cs.effective_from, '-infinity'::date) and coalesce(cs.effective_to, 'infinity'::date)
+    order by d, cs.starts_at`;
+  const free = classes.filter((c) => !rows.some((b) => b.date === c.date && b.starts_at < c.ends_at && c.starts_at < b.ends_at));
+  return { monday, days, blocks: rows, classes: free };
 }
 
 export async function getStudentScheduleAdmin(userId: string, studentId: string, locale: "es" | "en", today: string) {
