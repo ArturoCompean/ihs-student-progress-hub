@@ -1,4 +1,5 @@
 import "server-only";
+import { hasTimetables } from "./features";
 import { withUser, type Tx } from "@/lib/db";
 import { addDays, weekStart } from "@/lib/schedule";
 
@@ -56,10 +57,11 @@ export async function activeSlots(tx: Tx, studentId: string, locale: "es" | "en"
 export async function weekBlocks(tx: Tx, studentId: string, locale: "es" | "en", anyDate: string) {
   const monday = weekStart(anyDate);
   const days = [0, 1, 2, 3, 4].map((i) => addDays(monday, i));
+  const tt = await hasTimetables(tx);
   const rows = await tx<DayBlock[]>`
     select d::date::text as date, to_char(b.starts_at, 'HH24:MI') as starts_at, to_char(b.ends_at, 'HH24:MI') as ends_at,
            c.${tx(name(locale))} as course, c.color, p.short_name as provider, p.color as provider_color,
-           l.name as location, b.is_exception, b.exception_kind::text, ss.replaces_subject as replaces
+           l.name as location, b.is_exception, b.exception_kind::text, ${tt ? tx`ss.replaces_subject` : tx`null::text`} as replaces
     from unnest(${days}::date[]) d
     cross join lateral student_schedule_on(${studentId}, d::date) b
     join courses c on c.id = b.course_id
@@ -68,6 +70,7 @@ export async function weekBlocks(tx: Tx, studentId: string, locale: "es" | "en",
     left join schedule_slots ss on ss.id = b.slot_id
     order by d, b.starts_at`;
   // The group's own classes, except where an IHS block takes their place.
+  if (!tt) return { monday, days, blocks: rows, classes: [] as GroupClass[] };
   const classes = await tx<GroupClass[]>`
     select d::date::text as date, to_char(cs.starts_at, 'HH24:MI') as starts_at, to_char(cs.ends_at, 'HH24:MI') as ends_at, cs.subject, cs.room
     from unnest(${days}::date[]) d
@@ -83,17 +86,18 @@ export async function getStudentScheduleAdmin(userId: string, studentId: string,
   return withUser(userId, async (tx) => {
     const student = await studentHeader(tx, studentId, locale);
     if (!student) return null;
+    const tt = await hasTimetables(tx);
     const enrollments = await tx<Enrollment[]>`
       select e.id, e.course_id, c.${tx(name(locale))} as course, c.color, p.short_name as provider, p.color as provider_color,
              e.status, e.start_date::text, e.target_end_date::text,
              (select count(*)::int from schedule_slots s where s.enrollment_id = e.id
                 and coalesce(s.effective_to, 'infinity') >= ${today}::date) as weekly_blocks,
-             (select string_agg(distinct s.replaces_subject, ', ') from schedule_slots s where s.enrollment_id = e.id
-                and s.replaces_subject is not null and coalesce(s.effective_to, 'infinity') >= ${today}::date) as replaces
+             ${tt ? tx`(select string_agg(distinct s.replaces_subject, ', ') from schedule_slots s where s.enrollment_id = e.id
+                and s.replaces_subject is not null and coalesce(s.effective_to, 'infinity') >= ${today}::date)` : tx`null::text`} as replaces
       from enrollments e join courses c on c.id = e.course_id join providers p on p.id = c.provider_id
       where e.student_id = ${studentId}
       order by (e.status = 'active') desc, c.${tx(name(locale))}`;
-    const groupSubjects = await tx<GroupSubject[]>`
+    const groupSubjects = !tt ? [] : await tx<GroupSubject[]>`
       select cs.subject_code || '|' || coalesce(cs.effective_from::text, '') || '|' || coalesce(cs.effective_to::text, '') as key,
              cs.subject_code as code, max(cs.subject) as subject, cs.effective_from::text as from, cs.effective_to::text as to, count(*)::int as hours
       from class_sessions cs join students st on st.group_id = cs.group_id

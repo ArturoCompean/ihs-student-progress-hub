@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { requireRole } from "@/lib/auth/guard";
 import { withUser } from "@/lib/db";
 import { getSubjects, getTimetableStatus } from "@/lib/queries/timetable";
+import { hasTimetables } from "@/lib/queries/features";
 import { schoolToday } from "@/lib/queries/student";
 import { PageHeader } from "@/components/ui";
 import { TimetableImport } from "@/components/schedule/timetable-import";
@@ -25,6 +26,14 @@ export default async function TimetablesPage({ params }: { params: Promise<{ loc
   setRequestLocale(locale);
   const profile = await requireRole(locale, "admin");
   const t = await getTranslations("timetable");
+  if (!(await withUser(profile.id, hasTimetables))) {
+    return (
+      <>
+        <PageHeader title={t("title")} subtitle={t("subtitle")} />
+        <p role="alert" data-testid="tt-not-installed" className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-600/20 dark:bg-amber-500/10 dark:text-amber-300">{t("notInstalled")}</p>
+      </>
+    );
+  }
   const [subjects, status, [year]] = await Promise.all([
     getSubjects(profile.id),
     getTimetableStatus(profile.id),

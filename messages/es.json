@@ -1000,6 +1000,7 @@
       "columns": "No encontré las columnas de alumno, grado, curso y clase sustituida.",
       "nothingToDo": "No hay filas listas para guardar.",
       "noLocation": "Falta crear el lugar Learning Hub."
-    }
+    },
+    "notInstalled": "Falta un paso en la base de datos: en Supabase abre SQL Editor, pega el archivo supabase/install/actualizaciones/0010_group_timetables.sql y presiona Run. Después recarga esta página."
   }
 }

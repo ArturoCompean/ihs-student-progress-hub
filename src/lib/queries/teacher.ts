@@ -1,4 +1,5 @@
 import "server-only";
+import { hasTimetables } from "./features";
 import { withUser } from "@/lib/db";
 import type { AcademicStatus } from "@/lib/status";
 
@@ -19,6 +20,7 @@ export type TeacherClass = {
  */
 export async function getTeacherDay(userId: string, locale: "es" | "en", date: string, f: { group?: string; grade?: string }) {
   return withUser(userId, async (tx) => {
+    const tt = await hasTimetables(tx);
     const rows = await tx<{
       session_id: string; subject: string; starts_at: string; ends_at: string; group_id: string; group_label: string; grade_id: string;
       student_id: string; student_name: string; b_start: string | null; b_end: string | null; course: string | null; color: string | null;
@@ -39,7 +41,7 @@ export async function getTeacherDay(userId: string, locale: "es" | "en", date: s
       left join locations l on l.id = b.location_id
       where cs.teacher_id = current_teacher_id()
         and cs.day_of_week = extract(isodow from ${date}::date)
-        and ${date}::date between coalesce(cs.effective_from, '-infinity'::date) and coalesce(cs.effective_to, 'infinity'::date)
+        ${tt ? tx`and ${date}::date between coalesce(cs.effective_from, '-infinity'::date) and coalesce(cs.effective_to, 'infinity'::date)` : tx``}
         and (${f.group ?? null}::uuid is null or gr.id = ${f.group ?? null}::uuid)
         and (${f.grade ?? null}::uuid is null or g.id = ${f.grade ?? null}::uuid)
       order by cs.starts_at, s.last_name, s.first_name, b.starts_at`;
@@ -119,7 +121,7 @@ export async function getGroupWeek(userId: string, locale: "es" | "en", groupId:
     const classes = await tx<{ day_of_week: number; starts_at: string; ends_at: string; subject: string }[]>`
       select day_of_week, to_char(starts_at, 'HH24:MI') as starts_at, to_char(ends_at, 'HH24:MI') as ends_at, subject
       from class_sessions where teacher_id = current_teacher_id() and group_id = ${groupId}
-        and ${today}::date between coalesce(effective_from, '-infinity'::date) and coalesce(effective_to, 'infinity'::date)
+        ${(await hasTimetables(tx)) ? tx`and ${today}::date between coalesce(effective_from, '-infinity'::date) and coalesce(effective_to, 'infinity'::date)` : tx``}
       order by day_of_week, starts_at`;
     const blocks = await tx<{ student_id: string; name: string; day_of_week: number | null; starts_at: string | null; ends_at: string | null; course: string | null; color: string | null; provider: string | null }[]>`
       select s.id as student_id, s.first_name || ' ' || s.last_name as name, sl.day_of_week,

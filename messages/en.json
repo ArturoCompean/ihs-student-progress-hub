@@ -1000,6 +1000,7 @@
       "columns": "Could not find the student, grade, course and replaced class columns.",
       "nothingToDo": "No rows ready to save.",
       "noLocation": "Create the Learning Hub location first."
-    }
+    },
+    "notInstalled": "One database step is missing: in Supabase open SQL Editor, paste supabase/install/actualizaciones/0010_group_timetables.sql and press Run. Then reload this page."
   }
 }
