@@ -624,7 +624,9 @@
       "invalid": "Revisa los datos.",
       "forbidden": "No tienes permiso para hacer cambios.",
       "locked": "Ya no se puede modificar.",
-      "unknown": "No se pudo guardar. Inténtalo de nuevo."
+      "unknown": "No se pudo guardar. Inténtalo de nuevo.",
+      "pickTarget": "Elige al menos un grado y grupo, un proveedor o un curso.",
+      "noTargets": "Ningún alumno coincide con esos filtros."
     },
     "requests": {
       "title": "Solicitudes de actualización",
@@ -674,7 +676,21 @@
       "due": "Fecha límite",
       "save": "Guardar",
       "close": "Cerrar",
-      "manualHint": "Se marca como «Asignada por la escuela» para no confundirla con los datos del proveedor."
+      "manualHint": "Se marca como «Asignada por la escuela» para no confundirla con los datos del proveedor.",
+      "modes": {
+        "one": "Un alumno",
+        "many": "Varios alumnos"
+      },
+      "group": "Grado y grupo",
+      "provider": "Proveedor",
+      "course": "Curso",
+      "all": "Todos",
+      "pickTarget": "Elige al menos un grado y grupo, un proveedor o un curso.",
+      "matches": "Se asignará a {count, plural, one {# curso} other {# cursos}} de {students, plural, one {# alumno} other {# alumnos}}.",
+      "confirmMany": "¿Asignar esta tarea a {count} cursos de {students} alumnos?",
+      "savedMany": "{count, plural, one {Tarea asignada.} other {Tarea asignada a # cursos.}}",
+      "manyHint": "Cada alumno recibe la tarea en cada curso que coincida (por ejemplo, todo 10° A en sus cursos de Keystone). Se marca como «Asignada por la escuela».",
+      "noEnrollments": "Todavía no hay alumnos inscritos en cursos. Las tareas se asignan a un alumno en un curso: primero confirma un reporte del proveedor o inscribe al alumno en su ficha."
     },
     "interventions": {
       "title": "Seguimiento",

@@ -47,6 +47,38 @@ export async function addAssignmentAction(_: unknown, form: FormData): Promise<F
   }));
 }
 
+const bulkSchema = z.object({
+  groupId: uuid.nullable(), providerId: uuid.nullable(), courseId: uuid.nullable(),
+  title: z.string().trim().min(2).max(200), dueDate: date.optional().or(z.literal("")),
+});
+
+/**
+ * The same school task for several students at once: every active enrollment of this school year that matches the
+ * chosen grade/group, provider and course (any of them may be "all", but at least one must be chosen).
+ */
+export async function addAssignmentBulkAction(input: { groupId: string | null; providerId: string | null; courseId: string | null; title: string; dueDate?: string }): Promise<FollowResult & { count?: number }> {
+  const p = bulkSchema.safeParse(input);
+  if (!p.success) return { ok: false, error: "invalid" };
+  const { groupId, providerId, courseId, title, dueDate } = p.data;
+  if (!groupId && !providerId && !courseId) return { ok: false, error: "pickTarget" };
+  let count = 0;
+  const r = done(await asAdmin(async (tx, me) => {
+    const rows = await tx`
+      insert into assignments (enrollment_id, title, status, due_date, source, created_by)
+      select e.id, ${title}, 'pending', ${dueDate || null}, 'admin_manual', ${me}
+      from enrollments e join students s on s.id = e.student_id join courses c on c.id = e.course_id
+      join school_years y on y.id = e.school_year_id and y.is_current
+      where e.status = 'active'
+        and (${groupId}::uuid is null or s.group_id = ${groupId}::uuid)
+        and (${providerId}::uuid is null or c.provider_id = ${providerId}::uuid)
+        and (${courseId}::uuid is null or c.id = ${courseId}::uuid)
+      returning id`;
+    count = rows.length;
+    return rows.length ? { ok: true } : { ok: false, error: "noTargets" };
+  }));
+  return { ...r, count };
+}
+
 export async function setAssignmentStatusAction(id: string, status: "done" | "submitted" | "pending"): Promise<FollowResult> {
   if (!uuid.safeParse(id).success || !["done", "submitted", "pending"].includes(status)) return { ok: false, error: "invalid" };
   return done(await asAdmin(async (tx) => {

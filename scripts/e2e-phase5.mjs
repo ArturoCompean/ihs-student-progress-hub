@@ -66,6 +66,24 @@ await page.fill('input[name="dueDate"]', "2026-12-01");
 await page.click('button:has-text("Guardar")');
 await page.waitForSelector("text=Traer guía de estudio firmada");
 check(await page.locator('li:has-text("Traer guía de estudio firmada")').locator("text=Asignada por la escuela").isVisible(), "manual assignment is labelled as set by the school");
+// The same task for several students: a grade/group and a provider.
+await page.click('button:has-text("Agregar tarea")');
+await page.click('[data-testid="assign-mode-many"]');
+check(/Elige al menos/.test(await page.locator('[data-testid="assign-count"]').innerText()), "several students: a filter is required");
+await page.locator('[data-testid="assign-provider"]').selectOption({ label: "Keystone" });
+let countText = "";
+for (let i = 1; i <= await page.locator('[data-testid="assign-group"] option').count() - 1; i++) {
+  await page.locator('[data-testid="assign-group"]').selectOption({ index: i });
+  countText = await page.locator('[data-testid="assign-count"]').innerText();
+  if (/^Se asignará a [1-9]/.test(countText)) break;
+}
+const n = Number((countText.match(/(\d+) curso/) ?? [0, 0])[1]);
+check(n > 0, `grade/group + provider matches courses (${countText.trim()})`);
+await page.fill('input[name="title"]', "Revisión semanal del grupo");
+await page.click('[data-testid="assign-save"]');
+await page.waitForSelector('[data-testid="assign-saved"]');
+await page.goto(`${base}/es/admin/assignments?q=${encodeURIComponent("Revisión semanal del grupo")}`);
+check(await page.locator('li:has-text("Revisión semanal del grupo")').count() === n, `task given to every matching course (${n})`);
 await page.goto(`${base}/es/admin/assignments?when=overdue`);
 check(await page.locator("text=Traer guía de estudio firmada").isVisible(), "overdue filter includes the past-due assignment");
 await page.screenshot({ path: `${out}/44-assignments.png`, fullPage: true });

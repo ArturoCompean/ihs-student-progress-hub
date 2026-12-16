@@ -21,7 +21,7 @@ export default async function AssignmentsPage({ params, searchParams }: { params
   const profile = await requireRole(locale, "admin", "coordinator");
   const t = await getTranslations();
   const f = schema.parse(Object.fromEntries(Object.entries(await searchParams).filter(([, v]) => v)));
-  const { rows, providers, enrollments } = await getAssignments(profile.id, locale, f);
+  const { rows, providers, enrollments, groups, courses } = await getAssignments(profile.id, locale, f);
   const today = schoolToday();
   const admin = profile.role === "admin";
   const select = "rounded-lg border border-line bg-card px-3 py-2 text-sm shadow-sm";
@@ -51,7 +51,7 @@ export default async function AssignmentsPage({ params, searchParams }: { params
           {Object.values(f).some(Boolean) && <Link href="/admin/assignments" className="px-2 text-xs font-semibold text-muted">{t("common.clear")}</Link>}
         </form>
       </Card>
-      {admin && <Card className="mb-4"><div className="p-3"><AssignmentForm enrollments={enrollments} /></div></Card>}
+      {admin && <Card className="mb-4"><div className="p-3"><AssignmentForm enrollments={enrollments} groups={groups} providers={providers.map((p) => ({ id: p.id, label: p.name }))} courses={courses} /></div></Card>}
       <Card>
         <p className="border-b border-line px-5 py-2.5 text-[11px] text-muted">{t("followup.assignments.snapshotHint")}</p>
         {rows.length === 0 ? <p className="px-5 py-10 text-center text-sm text-muted">{t("followup.assignments.empty")}</p> : (

@@ -28,6 +28,9 @@ export async function getRequests(userId: string, locale: L, status: "open" | "c
     limit 300`);
 }
 
+/** An active enrollment a school task can be given to, with what the "several students" filters need. */
+export type AssignTarget = { id: string; label: string; student_id: string; group_id: string | null; course_id: string; provider_id: string };
+
 export type AssignmentItem = {
   id: string; title: string; status: string; due_date: string | null; source: "provider_report" | "admin_manual"; report_date: string | null;
   student_id: string; student: string; course: string; course_color: string; provider: string; enrollment_id: string;
@@ -53,12 +56,19 @@ export async function getAssignments(userId: string, locale: L, f: AssignmentFil
       order by a.due_date asc nulls last, s.last_name
       limit 500`;
     const providers = await tx<{ id: string; name: string }[]>`select id, short_name as name from providers order by code`;
-    const enrollments = await tx<{ id: string; label: string }[]>`
-      select e.id, s.last_name || ', ' || s.first_name || ' · ' || c.${tx(col(locale))} as label
+    const enrollments = await tx<AssignTarget[]>`
+      select e.id, s.last_name || ', ' || s.first_name || ' · ' || c.${tx(col(locale))} as label,
+             s.id as student_id, s.group_id, c.id as course_id, c.provider_id
       from enrollments e join students s on s.id = e.student_id join courses c on c.id = e.course_id
       join school_years y on y.id = e.school_year_id and y.is_current
-      where e.status = 'active' order by s.last_name, s.first_name, 1`;
-    return { rows, providers, enrollments };
+      where e.status = 'active' order by s.last_name, s.first_name, 2`;
+    const groups = await tx<{ id: string; label: string }[]>`
+      select gr.id, g.${tx(col(locale))} || ' ' || gr.name as label from groups gr join grades g on g.id = gr.grade_id
+      join school_years y on y.id = gr.school_year_id and y.is_current order by g.sort_order, gr.name`;
+    const courses = await tx<{ id: string; label: string; provider_id: string }[]>`
+      select c.id, c.${tx(col(locale))} as label, c.provider_id from courses c
+      where exists (select 1 from enrollments e where e.course_id = c.id and e.status = 'active') order by 2`;
+    return { rows, providers, enrollments, groups, courses };
   });
 }
 

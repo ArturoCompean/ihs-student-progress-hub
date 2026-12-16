@@ -624,7 +624,9 @@
       "invalid": "Check the data.",
       "forbidden": "You don't have permission to make changes.",
       "locked": "It can no longer be changed.",
-      "unknown": "Couldn't save. Please try again."
+      "unknown": "Couldn't save. Please try again.",
+      "pickTarget": "Choose at least a grade and group, a provider or a course.",
+      "noTargets": "No student matches those filters."
     },
     "requests": {
       "title": "Update requests",
@@ -674,7 +676,21 @@
       "due": "Due date",
       "save": "Save",
       "close": "Close",
-      "manualHint": "Marked as “Set by the school” so it's never confused with provider data."
+      "manualHint": "Marked as “Set by the school” so it's never confused with provider data.",
+      "modes": {
+        "one": "One student",
+        "many": "Several students"
+      },
+      "group": "Grade and group",
+      "provider": "Provider",
+      "course": "Course",
+      "all": "All",
+      "pickTarget": "Choose at least a grade and group, a provider or a course.",
+      "matches": "It will be given to {count, plural, one {# course} other {# courses}} of {students, plural, one {# student} other {# students}}.",
+      "confirmMany": "Give this task to {count} courses of {students} students?",
+      "savedMany": "{count, plural, one {Task assigned.} other {Task assigned to # courses.}}",
+      "manyHint": "Each student gets the task in every matching course (e.g. all of 10 A in their Keystone courses). It is marked as set by the school.",
+      "noEnrollments": "No students are enrolled in courses yet. Tasks are given to a student in a course: first confirm a provider report or enroll the student on their profile."
     },
     "interventions": {
       "title": "Follow-up",
